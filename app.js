@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 
 let state = null;
 
@@ -590,6 +590,7 @@ function releaseWakeLock() {
 /* ---- rest control ---- */
 
 function restStart(tier, label, forSlot) {
+  stopRestMotion();
   const sec = tier === 'heavy' ? state.settings.restHeavy : normalRestSec(forSlot);
   rest.running = true;
   rest.done = false;
@@ -603,6 +604,7 @@ function restStart(tier, label, forSlot) {
 }
 
 function restCancel() {
+  stopRestMotion();
   rest.running = false;
   rest.done = false;
   releaseWakeLock();
@@ -616,8 +618,31 @@ function restFinish() {
   buzz();
   releaseWakeLock();
   stopRestTick();
+  playRestMotion('in');
   renderRestDock();
-  setTimeout(() => { if (rest.done && !rest.running) { rest.done = false; renderRestDock(); } }, 4000);
+  setTimeout(() => { if (rest.done && !rest.running) restAck(); }, 4000);
+}
+
+/* Rest-done motion: the done bar claps in from both screen edges; leaving,
+   it drops away and the two timers fall back in from above. One-shot — a
+   re-render of the same state later draws it still. */
+let restMotion = null;   // 'in' | 'out' | null
+let restMotionT = null;
+function playRestMotion(kind) {
+  clearTimeout(restMotionT);
+  restMotion = reducedMotion() ? null : kind;
+  if (!restMotion) return;
+  restMotionT = setTimeout(() => {
+    restMotion = null;
+    const d = $('#restdock');
+    if (d) d.classList.remove('moving');
+  }, 1100);
+}
+function stopRestMotion() { clearTimeout(restMotionT); restMotion = null; }
+function restAck() {
+  rest.done = false;
+  playRestMotion('out');
+  renderRestDock();
 }
 
 function startRestTick() {
@@ -1234,7 +1259,18 @@ function restDockHTML(dayId) {
       </div>`;
   }
   if (rest.done) {
-    return `<button class="rest-done" data-action="rest-ack">Rest done</button>`;
+    if (restMotion !== 'in') return `<button class="rest-done" data-action="rest-ack">Rest done</button>`;
+    // The finished clock sinks away while the two halves clap in over it.
+    return `
+      <div class="rest-running rest-ghost rest-sink" aria-hidden="true">
+        <div class="rest-fill" style="width:100%"></div>
+        <div class="rest-row">
+          <div class="rest-time">0:00</div>
+          <span class="rest-label">${esc(rest.label || 'Rest')}</span>
+          <span class="rest-mini"></span><span class="rest-mini"></span>
+        </div>
+      </div>
+      <button class="rest-done clap" data-action="rest-ack"><span class="rest-half l"></span><span class="rest-half r"></span><span class="rest-done-t">Rest done</span></button>`;
   }
   // The tier the current exercise wants takes the rose; inside a group
   // with its own rest, the normal button carries that time.
@@ -1243,12 +1279,13 @@ function restDockHTML(dayId) {
   const nSec = pairRestSec(findDay(dayId), cur);
   const btn = (tier, sec, on) =>
     `<button class="restbtn ${on ? '' : 'quiet'}" data-action="rest" data-tier="${tier}" aria-label="Rest ${fmtMMSS(sec)}">${icon('clock', 2.2)}<span class="restbtn-t">${fmtMMSS(sec)}</span></button>`;
-  return `<div class="rest-idle">${btn('normal', nSec, !heavy)}${btn('heavy', state.settings.restHeavy, heavy)}</div>`;
+  const out = restMotion === 'out';
+  return `${out ? '<div class="rest-done rest-ghost rest-drop" aria-hidden="true">Rest done</div>' : ''}<div class="rest-idle${out ? ' enter' : ''}">${btn('normal', nSec, !heavy)}${btn('heavy', state.settings.restHeavy, heavy)}</div>`;
 }
 
 function renderRestDock() {
   const dock = $('#restdock');
-  if (dock) dock.innerHTML = restDockHTML(currentDayId());
+  if (dock) { dock.classList.toggle('moving', !!restMotion); dock.innerHTML = restDockHTML(currentDayId()); }
 }
 
 // The session trail: one segment per exercise, pinned in the dock.
@@ -1333,7 +1370,7 @@ function viewDay(dayId) {
     </div>
     <div class="dock">
       ${trailHTML(day)}
-      <div id="restdock" class="restdock">${restDockHTML(day.id)}</div>
+      <div id="restdock" class="restdock${restMotion ? ' moving' : ''}">${restDockHTML(day.id)}</div>
     </div>
     <div class="slots">${slotsHTML(day)}</div>
     <button class="finishbtn ${allDone ? 'ready' : ''}" data-action="finish" data-day="${day.id}">Finish session</button>
@@ -2086,7 +2123,7 @@ document.addEventListener('click', (ev) => {
   if (action === 'rest') { restStart(t.getAttribute('data-tier'), null); return; }
   if (action === 'rest-restart') { restStart(rest.tier || 'normal', rest.label); return; }
   if (action === 'rest-cancel') { restCancel(); return; }
-  if (action === 'rest-ack') { rest.done = false; renderRestDock(); return; }
+  if (action === 'rest-ack') { restAck(); return; }
 
   if (action === 'done') {
     const slotId = t.getAttribute('data-slot');
