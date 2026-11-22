@@ -3,8 +3,11 @@
 Carolina's gym companion — a PWA in the Strength Rebuild family, reskinned
 (Morning Rosé) and reseeded with her program.
 
-- **Terra** — squat · push-up · hips
-- **Voo** — hinge · chin-up · press
+- **Água** (Mon) — hips · easy upper · trunk
+- **Terra** (Wed) — squat · press · row
+- **Voo** (Sat) — hinge · chin-up · press
+
+Program spec v3.5 (Nov 2026). Kettlebell slots log in kg (`unit: 'kg'`).
 
 Same engine as [Strength Rebuild](https://github.com/teleokinetic/strength-rebuild):
 no per-set logging, one working-weight chip per tracked lift (prefilled from
@@ -19,7 +22,7 @@ to installed devices as staged patches in `patchProgram()` (app.js), keyed by
 `specVersion`.
 
 **Progresso** (home → the row under the day cards), computed from the log alone:
-*roads* — each ladder (push-ups, Nordics, hollow body) with its goal at the far
+*roads* — the push-up ladder with its goal at the far
 end, plus chin-ups as a road of machine pins down to zero (a ring on the current pin fills as reps climb); position is the highest
 rung ever picked, so Voo's easier practice can't walk a road backwards;
 *next session* — reps-first lifts that hit the top of their range (add weight,

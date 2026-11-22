@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '3.5.0';
 
 let state = null;
 
@@ -61,7 +61,7 @@ function patchProgram() {
   const p = state.program;
   if (!p) return;
   const v = parseFloat(p.specVersion) || 0;
-  if (v >= 2.0) return;
+  if (v >= 3.5) return;
 
   // 1.1: Voo's push-up practice carries the full progression ladder —
   // same menu as Terra, cue marks it as the slightly easier exposure.
@@ -219,7 +219,23 @@ function patchProgram() {
     for (const d of p.days) for (const s of d.slots) if (s.start != null) s.startAt = now;
   }
 
-  p.specVersion = '2.0';
+  // 3.5: the v3.5 spec (11/22). Days rebuilt whole from the seed, the old
+  // program kept under programBackup. Continuing lifts keep their names, so
+  // history, prefill and Progresso read straight through; every new lift
+  // (incline press, chest-supported row, B-stance RDL, see-saw press, face
+  // pull, back extension, pushdown, hip-lock calf raise, bar hang) starts its
+  // own line and the retired ones stay in the log as they were.
+  if (v >= 2.0 && v < 3.5) {
+    state.programBackup = {
+      at: Date.now(), specVersion: p.specVersion || '',
+      days: JSON.parse(JSON.stringify(p.days)),
+    };
+    const now = Date.now();
+    p.days = JSON.parse(JSON.stringify(SEED_PROGRAM.days));
+    for (const d of p.days) for (const s of d.slots) if (s.start != null) s.startAt = now;
+  }
+
+  p.specVersion = '3.5';
   save();
 }
 
@@ -296,6 +312,9 @@ function weekStart(ts) {
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 function findDay(dayId) { return state.program.days.find((d) => d.id === dayId); }
+// Kettlebell slots weigh in kg (the bells jump by kilograms); everything
+// else uses the app's unit.
+function unitOf(slot) { return (slot && slot.unit) || state.settings.unit; }
 function findSlot(day, slotId) { return day ? day.slots.find((s) => s.id === slotId) : null; }
 
 function applyTheme() {
@@ -456,6 +475,7 @@ function recordSession(dayId, note, auto) {
     if (slot.track) {
       const w = effectiveWeight(dayId, slot);
       const entry = { exerciseId: slug(slot.name), name: slot.name, weight: w === '' ? '' : parseFloat(w), note: slotNote };
+      if (slot.unit) entry.unit = slot.unit;
       if (slot.reps) {
         const banked = bankedReps(e);
         const r = banked.length ? Math.min(...banked) : effectiveReps(dayId, slot);
@@ -1049,7 +1069,8 @@ function rungsHTML(slot, entry) {
 // No match (warm-up's "~5 min") → the plain one-tap done ring.
 function setTarget(slot) {
   const t = String(slot.target || '').trim();
-  let m = /^(\d+)\s*[×x]/.exec(t);
+  // "2–3×…" counts the lower number; a third set is a bonus.
+  let m = /^(\d+)(?:\s*[–-]\s*\d+)?\s*[×x]/.exec(t);
   if (!m) m = /^(?:\d+\s*[–-]\s*)?(\d+)\s+(?:\w+\s+)?sets?\b/.exec(t);
   const n = m ? parseInt(m[1], 10) : 0;
   return n >= 2 && n <= 12 ? n : 0;
@@ -1127,7 +1148,7 @@ function valHTML(dayId, slot) {
     if (w === '' || w == null) {
       return `<span class="val-add">Add</span>${hasR ? `<span class="val-reps">×${esc(String(r))}</span>` : ''}`;
     }
-    return `<span class="val-num">${esc((slot.added ? '+' : '') + w)}</span><span class="val-unit">${esc(state.settings.unit)}</span>${
+    return `<span class="val-num">${esc((slot.added ? '+' : '') + w)}</span><span class="val-unit">${esc(unitOf(slot))}</span>${
       slot.reps ? `<span class="val-reps">×${hasR ? esc(String(r)) : '—'}</span>` : ''}`;
   }
   if (slot.reps) {
@@ -1172,7 +1193,7 @@ function slotCardHTML(day, slot, onMat) {
   let steppers = '';
   if (slot.track || slot.reps) {
     const rows = [];
-    if (slot.track) rows.push(stepRow(state.settings.unit, 'weight', slot, slot.step || 5, effectiveWeight(day.id, slot), 'decimal'));
+    if (slot.track) rows.push(stepRow(unitOf(slot), 'weight', slot, slot.step || 5, effectiveWeight(day.id, slot), 'decimal'));
     if (slot.reps) rows.push(stepRow('reps', 'reps', slot, 1, effectiveReps(day.id, slot), 'numeric'));
     steppers = `<div class="chip-edit" data-edit="${slot.id}">${rows.join('')}</div>`;
   }
@@ -1406,7 +1427,7 @@ function viewFinish(dayId) {
     if (slot.track) {
       const w = effectiveWeight(dayId, slot);
       const wtxt = w === '' || w == null ? '—' : `${slot.added ? '+' : ''}${w}`;
-      num = `<b>${esc(wtxt)}</b> ${esc(state.settings.unit)}`;
+      num = `<b>${esc(wtxt)}</b> ${esc(unitOf(slot))}`;
       if (slot.reps) {
         const b = bankedReps(e);
         const r = b.length ? b.join('/') : effectiveReps(dayId, slot);
@@ -1664,7 +1685,7 @@ function nextSessionItems() {
         what = `×${en.reps}${en.rung ? ` on ${en.rung}` : ''}`;
         pill = ready ? 'Next rung' : 'Almost';
       } else {
-        const w = en.weight === '' || en.weight == null ? '' : ` at ${en.weight} ${unit}${assisted ? ' help' : ''}`;
+        const w = en.weight === '' || en.weight == null ? '' : ` at ${en.weight} ${unitOf(s)}${assisted ? ' help' : ''}`;
         what = `×${en.reps}${w}`;
         pill = ready ? (assisted ? 'One pin less' : 'Add weight') : 'Almost';
       }
@@ -1691,7 +1712,7 @@ function sinceRows() {
         if (en) pts.push({ w: en.weight, r: en.reps > 0 ? en.reps : null, t: sess.endedAt });
       }
       if (!pts.length) continue;
-      rows.push({ id, name: s.name, pts, assisted: isAssisted(s) });
+      rows.push({ id, name: s.name, pts, assisted: isAssisted(s), unit: unitOf(s) });
     }
   }
   return rows;
@@ -1732,7 +1753,7 @@ function niceName(slot) {
 function strengthOf(p) { return p.r ? p.w * (1 + p.r / 30) : p.w; }
 
 function strengthGain(row) {
-  const unit = state.settings.unit;
+  const unit = row.unit || state.settings.unit;
   const a = row.pts[0], b = row.pts[row.pts.length - 1];
   const now = `${b.w}${b.r ? `×${b.r}` : ` ${unit}`}`;
   if (row.assisted) {
@@ -1803,7 +1824,7 @@ function sinceDetailHTML(row) {
     const better = row.assisted ? p.w < best.w : p.w > best.w;
     if (better || (p.w === best.w && (p.r || 0) > (best.r || 0))) best = p;
   }
-  const bestTxt = `${row.assisted ? 'Least help' : 'Best'}: ${best.w} ${state.settings.unit}${best.r ? ` ×${best.r}` : ''} · ${fmtDate(best.t)}`;
+  const bestTxt = `${row.assisted ? 'Least help' : 'Best'}: ${best.w} ${row.unit || state.settings.unit}${best.r ? ` ×${best.r}` : ''} · ${fmtDate(best.t)}`;
   return `${historySVG(row.pts)}
     <div class="tline">${esc(bestTxt)}${row.pts.some((p) => p.r) ? ' · <span class="dim">reps under each point</span>' : ''}</div>`;
 }
