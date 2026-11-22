@@ -1889,7 +1889,7 @@ function rhythmHTML() {
   }).join('');
   const total = st.weeks.reduce((a, wk) => a + wk.count, 0);
   const line = st.streak >= 2
-    ? `Two a week, ${st.streak} weeks straight`
+    ? `${['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][weeklyTarget()] || weeklyTarget()} a week, ${st.streak} weeks straight`
     : st.weeks.length === 1
       ? `${total} session${total === 1 ? '' : 's'} this week`
       : `${total} session${total === 1 ? '' : 's'} in the last ${st.weeks.length} weeks`;
