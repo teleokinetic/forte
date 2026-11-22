@@ -233,6 +233,13 @@ function patchProgram() {
     const now = Date.now();
     p.days = JSON.parse(JSON.stringify(SEED_PROGRAM.days));
     for (const d of p.days) for (const s of d.slots) if (s.start != null) s.startAt = now;
+    // She's been doing full, continuous sets for months — "singles" was a
+    // misreading. The ladder is gone; the logged rung says what she did.
+    for (const sess of state.sessions) {
+      for (const e of sess.entries || []) {
+        if (e.rung === 'Full push-up singles') { e.wasRung = e.rung; e.rung = 'Full push-ups'; }
+      }
+    }
   }
 
   p.specVersion = '3.5';
@@ -925,7 +932,7 @@ function weekDays() {
 function bestGain() {
   let best = null;
   for (const row of sinceRows()) {
-    if (row.assisted || row.pts.length < 2) continue;
+    if (row.assisted || row.repsOnly || row.pts.length < 2) continue;
     const a = row.pts[0].w, b = row.pts[row.pts.length - 1].w;
     const pct = a > 0 ? (b - a) / a : 0;
     if (b > a && (!best || pct > best.pct)) best = { row, pct, delta: +(b - a).toFixed(1) };
@@ -1464,9 +1471,10 @@ function viewFinish(dayId) {
 
 // Roads: position is the highest rung she's ever picked, so Voo's
 // deliberately easier push-up practice can't walk the road backwards.
-const ROADS = [
-  { key: 'pushups', title: 'Push-ups', ids: PUSHUP_IDS, goal: 'First set of full push-ups' },
-];
+// v3.5: none right now — she reached the push-up road's goal (full sets) long
+// ago, so push-ups moved to the since-the-start list as a reps line. A slot
+// with a rung menu can bring a road back.
+const ROADS = [];
 
 function menuFor(ids) {
   for (const id of ids) {
@@ -1515,8 +1523,9 @@ function roadsData() {
     if (r.goal) nodes.push({ name: r.goal, when: null, goal: true });
     else nodes[nodes.length - 1].goal = true;
     out.push({ key: r.key, title: r.title, kind: 'ladder', nodes, current: best >= 0 ? best : null });
-    if (r.key === 'pushups') { const chin = assistRoad(); if (chin) out.push(chin); }
   }
+  const chin = assistRoad();
+  if (chin) out.push(chin);
   return out;
 }
 
@@ -1683,7 +1692,7 @@ function nextSessionItems() {
       let what, pill;
       if (!s.track) {
         what = `×${en.reps}${en.rung ? ` on ${en.rung}` : ''}`;
-        pill = ready ? 'Next rung' : 'Almost';
+        pill = ready ? (s.menu && s.menu.length ? 'Next rung' : 'Top of range') : 'Almost';
       } else {
         const w = en.weight === '' || en.weight == null ? '' : ` at ${en.weight} ${unitOf(s)}${assisted ? ' help' : ''}`;
         what = `×${en.reps}${w}`;
@@ -1714,6 +1723,18 @@ function sinceRows() {
       if (!pts.length) continue;
       rows.push({ id, name: s.name, pts, assisted: isAssisted(s), unit: unitOf(s) });
     }
+  }
+  // Push-ups: no load, so reps are the line. Both push-up slots' history
+  // reads as one (Terra's floor sets and Água's practice were the same
+  // full push-ups); the best set count each session.
+  const pu = state.program.days.flatMap((d) => d.slots).find((s) => PUSHUP_IDS.includes(slug(s.name)) && s.reps);
+  if (pu) {
+    const pts = [];
+    for (const sess of real) {
+      const r = Math.max(0, ...(sess.entries || []).filter((e) => PUSHUP_IDS.includes(e.exerciseId) && e.reps > 0).map((e) => e.reps));
+      if (r) pts.push({ w: r, r: null, t: sess.endedAt });
+    }
+    if (pts.length) rows.push({ id: 'push-ups', name: 'Push-ups', pts, repsOnly: true });
   }
   return rows;
 }
@@ -1756,6 +1777,10 @@ function strengthGain(row) {
   const unit = row.unit || state.settings.unit;
   const a = row.pts[0], b = row.pts[row.pts.length - 1];
   const now = `${b.w}${b.r ? `×${b.r}` : ` ${unit}`}`;
+  if (row.repsOnly) {
+    const d = b.w - a.w;
+    return { big: row.pts.length < 2 ? 'New' : `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} reps`, small: `×${b.w}` };
+  }
   if (row.assisted) {
     const d = +(a.w - b.w).toFixed(1);
     return { big: d > 0 ? `−${d} ${unit}` : `${b.w} ${unit}`, small: 'help' };
@@ -1824,7 +1849,9 @@ function sinceDetailHTML(row) {
     const better = row.assisted ? p.w < best.w : p.w > best.w;
     if (better || (p.w === best.w && (p.r || 0) > (best.r || 0))) best = p;
   }
-  const bestTxt = `${row.assisted ? 'Least help' : 'Best'}: ${best.w} ${row.unit || state.settings.unit}${best.r ? ` ×${best.r}` : ''} · ${fmtDate(best.t)}`;
+  const bestTxt = row.repsOnly
+    ? `Best: ×${best.w} · ${fmtDate(best.t)}`
+    : `${row.assisted ? 'Least help' : 'Best'}: ${best.w} ${row.unit || state.settings.unit}${best.r ? ` ×${best.r}` : ''} · ${fmtDate(best.t)}`;
   return `${historySVG(row.pts)}
     <div class="tline">${esc(bestTxt)}${row.pts.some((p) => p.r) ? ' · <span class="dim">reps under each point</span>' : ''}</div>`;
 }

@@ -52,12 +52,6 @@ const SEED_PROGRAM = {
         {
           id: 'v5', name: 'Push-up practice', target: '2–3×8–12',
           track: false, reps: true, rest: 'normal', pair: 'a', short: 'push-ups',
-          menu: [
-            'Incline push-up — hands on a bar or box; lower the height over time',
-            'Eccentric-only from the floor — 3–5 s down, reset on knees',
-            'Kneeling push-up — extra volume after inclines',
-            'Full push-up singles — when the low incline feels easy',
-          ],
           cue: 'Full sets on the floor — add a rep where you can. Body one long line, ribs down, glutes on',
         },
         {

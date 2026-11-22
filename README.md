@@ -22,11 +22,9 @@ to installed devices as staged patches in `patchProgram()` (app.js), keyed by
 `specVersion`.
 
 **Progresso** (home → the row under the day cards), computed from the log alone:
-*roads* — the push-up ladder with its goal at the far
-end, plus chin-ups as a road of machine pins down to zero (a ring on the current pin fills as reps climb); position is the highest
-rung ever picked, so Voo's easier practice can't walk a road backwards;
+*roads* — chin-ups as a road of machine pins down to zero (a ring on the current pin fills as reps climb);
 *next session* — reps-first lifts that hit the top of their range (add weight,
-one pin less, next rung); *since* — every tracked lift on one shared timeline, strength
+one pin less, next rung); *since* — push-ups as a reps line, and every tracked lift on one shared timeline, strength
 from weight and reps together (Epley) as a % gain, tap a row for its history; *rhythm* — sessions per week.
 
 **Drive**: Settings → Drive backs everything up to Tanner's Google Drive after each
