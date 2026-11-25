@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.6.0';
 
 let state = null;
 
@@ -61,7 +61,7 @@ function patchProgram() {
   const p = state.program;
   if (!p) return;
   const v = parseFloat(p.specVersion) || 0;
-  if (v >= 3.5) return;
+  if (v >= 3.6) return;
 
   // 1.1: Voo's push-up practice carries the full progression ladder —
   // same menu as Terra, cue marks it as the slightly easier exposure.
@@ -242,7 +242,25 @@ function patchProgram() {
     }
   }
 
-  p.specVersion = '3.5';
+  // 3.6: Terra's finish (11/25). The hamstring curl goes solo — pairing it
+  // never works in their gym — and the day ends on a triplet: calves, hang,
+  // then the ab wheel last, all on the group's 1:00.
+  if (v < 3.6) {
+    const terra = p.days.find((d) => d.id === 'terra');
+    if (terra) {
+      const is = (s, id, name) => s.id === id || slug(s.name) === name;
+      const curl = terra.slots.find((s) => is(s, 't9', 'hamstring-curl-machine'));
+      if (curl) { delete curl.pair; delete curl.short; delete curl.pairRest; }
+      const i = terra.slots.findIndex((s) => is(s, 't10', 'ab-wheel-rollout'));
+      if (i !== -1) {
+        const [ab] = terra.slots.splice(i, 1);
+        ab.pair = 'c'; ab.pairRest = 60;
+        terra.slots.push(ab);
+      }
+    }
+  }
+
+  p.specVersion = '3.6';
   save();
 }
 

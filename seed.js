@@ -29,9 +29,12 @@
 // high-tension bar hang as Terra's finishers. Chin-ups + press stay paired
 // on Voo (her pairing). History carries only where the lift is the same
 // exercise — every new lift starts its own line; the old ones stay in the log.
+//
+// v3.6 (11/25): Terra's hamstring curl goes solo — pairing it never works in
+// their gym — and the day ends on a triplet: calves, hang, ab wheel last.
 
 const SEED_PROGRAM = {
-  specVersion: '3.5',
+  specVersion: '3.6',
   days: [
     {
       id: 'agua',
@@ -105,13 +108,8 @@ const SEED_PROGRAM = {
         },
         {
           id: 't9', name: 'Hamstring curl (machine)', target: '2×8–12 · RIR 2–3',
-          track: true, reps: true, rest: 'normal', pair: 'b', short: 'curls',
+          track: true, reps: true, rest: 'normal',
           cue: 'Reps first — build to 12s, then add weight · slow on the way back',
-        },
-        {
-          id: 't10', name: 'Ab-wheel rollout', target: '2×5–8 · kneeling, wall-stopped',
-          track: false, reps: true, rest: 'normal', pair: 'b', short: 'rollouts',
-          cue: 'Wall where 5–6 feel solid, no low-back arch · 2×8 → move further back',
         },
         {
           id: 't13', name: 'Single-leg calf raise, hip lock + reach', target: '2×8–15 /side',
@@ -127,6 +125,11 @@ const SEED_PROGRAM = {
             'Offset hang, 10–15 s /side',
           ],
           cue: '3–5 s in reserve — stop before fingers uncurl or shoulders shrug · 2 rounds',
+        },
+        {
+          id: 't10', name: 'Ab-wheel rollout', target: '2×5–8 · kneeling, wall-stopped',
+          track: false, reps: true, rest: 'normal', pair: 'c', short: 'rollouts', pairRest: 60,
+          cue: 'Wall where 5–6 feel solid, no low-back arch · 2×8 → move further back',
         },
       ],
     },
