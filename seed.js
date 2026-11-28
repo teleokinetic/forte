@@ -32,9 +32,12 @@
 //
 // v3.6 (11/25): Terra's hamstring curl goes solo — pairing it never works in
 // their gym — and the day ends on a triplet: calves, hang, ab wheel last.
+//
+// v3.8 (11/28): on Voo the Bulgarian split squat and reverse crunch become
+// a pair; the triceps pushdown stands alone at the end.
 
 const SEED_PROGRAM = {
-  specVersion: '3.6',
+  specVersion: '3.8',
   days: [
     {
       id: 'agua',
@@ -166,17 +169,17 @@ const SEED_PROGRAM = {
         },
         {
           id: 'v9', name: 'Bulgarian split squat', target: '2×8–12 /leg',
-          track: true, added: true, reps: true, rest: 'normal',
+          track: true, added: true, reps: true, rest: 'normal', pair: 'b', short: 'Bulgarians',
           cue: 'Back foot on a bench · build to 12s, then heavier dumbbells',
         },
         {
           id: 'v10', name: 'Reverse crunch', target: '2×8–12',
-          track: false, reps: true, rest: 'normal', pair: 'b', short: 'crunches', pairRest: 60,
+          track: false, reps: true, rest: 'normal', pair: 'b', short: 'crunches',
           cue: 'Curl the pelvis up off the floor — slow down',
         },
         {
           id: 'v14', name: 'Cable triceps pushdown', target: '2–3×10–15 · RIR 2',
-          track: true, reps: true, rest: 'normal', pair: 'b', short: 'pushdowns', pairRest: 60,
+          track: true, reps: true, rest: 'normal',
           cue: 'Elbows pinned just in front of the ribs · crisp lockout',
         },
       ],

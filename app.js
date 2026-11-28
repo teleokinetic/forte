@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '3.7.0';
+const APP_VERSION = '3.8.0';
 
 let state = null;
 
@@ -61,7 +61,7 @@ function patchProgram() {
   const p = state.program;
   if (!p) return;
   const v = parseFloat(p.specVersion) || 0;
-  if (v >= 3.6) return;
+  if (v >= 3.8) return;
 
   // 1.1: Voo's push-up practice carries the full progression ladder —
   // same menu as Terra, cue marks it as the slightly easier exposure.
@@ -260,7 +260,31 @@ function patchProgram() {
     }
   }
 
-  p.specVersion = '3.6';
+  // 3.8: Voo (11/28). Bulgarian split squat + reverse crunch become a pair
+  // on the normal rest; the triceps pushdown stands alone at the end.
+  if (v < 3.8) {
+    const voo = p.days.find((d) => d.id === 'voo');
+    if (voo) {
+      const is = (s, id, name) => s.id === id || slug(s.name) === name;
+      const bsq = voo.slots.find((s) => is(s, 'v9', 'bulgarian-split-squat'));
+      const rc = voo.slots.find((s) => is(s, 'v10', 'reverse-crunch'));
+      const pd = voo.slots.find((s) => is(s, 'v14', 'cable-triceps-pushdown'));
+      if (bsq && rc) {
+        bsq.pair = 'b'; bsq.short = 'Bulgarians'; delete bsq.pairRest;
+        rc.pair = 'b'; rc.short = rc.short || 'crunches'; delete rc.pairRest;
+        // keep the pair side by side, crunches right after the Bulgarians
+        voo.slots.splice(voo.slots.indexOf(rc), 1);
+        voo.slots.splice(voo.slots.indexOf(bsq) + 1, 0, rc);
+      }
+      if (pd) {
+        delete pd.pair; delete pd.short; delete pd.pairRest;
+        voo.slots.splice(voo.slots.indexOf(pd), 1);
+        voo.slots.push(pd);
+      }
+    }
+  }
+
+  p.specVersion = '3.8';
   save();
 }
 
