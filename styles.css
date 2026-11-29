@@ -593,7 +593,7 @@ body::before {
 .slot-drawer {
   margin-left: 40px; margin-top: -4px; padding: 4px 0 0; overflow: hidden;
   display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr);
-  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.05s;
+  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.06s;
 }
 .slot-drawer > .drawer-in {
   min-height: 0;
@@ -964,7 +964,7 @@ body::before {
 /* A lift's history opens by height, in the same manner as the session drawer. */
 .tfold {
   display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr);
-  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.05s;
+  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.06s;
 }
 .tfold > .tfold-in { min-height: 0; overflow: hidden; }
 .tfold.hidden {
