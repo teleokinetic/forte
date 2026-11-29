@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.8.1';
 
 let state = null;
 
