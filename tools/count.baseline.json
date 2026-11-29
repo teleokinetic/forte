@@ -1,11 +1,11 @@
 {
  "curves": {
-  "typed": 17,
-  "different": 13
+  "typed": 16,
+  "different": 12
  },
  "times": {
-  "typed": 100,
-  "different": 53
+  "typed": 108,
+  "different": 54
  },
  "corners": {
   "typed": 16,

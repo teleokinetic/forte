@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '3.8.1';
+const APP_VERSION = '3.9.0';
 
 let state = null;
 
@@ -1258,14 +1258,14 @@ function slotCardHTML(day, slot, onMat) {
         </button>
         ${val}
       </div>
-      <div class="slot-drawer hidden" data-drawer="${slot.id}">
+      <div class="slot-drawer hidden" data-drawer="${slot.id}"><div class="drawer-in">
         ${slot.cue ? `<div class="slot-cue">${esc(slot.cue)}</div>` : ''}
         ${pairNote}${warmup}${menu}${steppers}
         <div class="note-edit" data-noteedit="${slot.id}">
           <textarea rows="2" data-action="notetext" data-slot="${slot.id}"
             placeholder="How did it go?">${esc(note)}</textarea>
         </div>
-      </div>
+      </div></div>
     </div>`;
 }
 
@@ -1351,9 +1351,33 @@ function restDockHTML(dayId) {
   return `${out ? '<div class="rest-done rest-ghost rest-drop" aria-hidden="true">Rest done</div>' : ''}<div class="rest-idle${out ? ' enter' : ''}">${btn('normal', nSec, !heavy)}${btn('heavy', state.settings.restHeavy, heavy)}</div>`;
 }
 
+function dockKind(el) {
+  if (!el) return '';
+  return el.classList.contains('rest-running') ? 'run' : el.classList.contains('rest-idle') ? 'idle' : 'done';
+}
 function renderRestDock() {
   const dock = $('#restdock');
-  if (dock) { dock.classList.toggle('moving', !!restMotion); dock.innerHTML = restDockHTML(currentDayId()); }
+  if (!dock) return;
+  const old = dock.querySelector(':scope > :not(.rest-ghost)');
+  const was = dockKind(old);
+  dock.classList.toggle('moving', !!restMotion);
+  dock.innerHTML = restDockHTML(currentDayId());
+  // Timers <-> running clock: a short cross-fade, never a hard cut.
+  // (Rest done keeps its own clap and reel.)
+  const now = dockKind(dock.querySelector(':scope > :not(.rest-ghost)'));
+  if (!restMotion && !reducedMotion() && old && was !== now && was !== 'done' && now !== 'done') {
+    const g = old.cloneNode(true);
+    g.classList.add('rest-ghost', 'rest-fade');
+    g.setAttribute('aria-hidden', 'true');
+    g.querySelectorAll('[data-action],[data-rest-time],[data-rest-fill]').forEach((n) => {
+      n.removeAttribute('data-action'); n.removeAttribute('data-rest-time'); n.removeAttribute('data-rest-fill');
+    });
+    g.removeAttribute('data-action');
+    dock.appendChild(g);
+    const fresh = dock.querySelector(':scope > :not(.rest-ghost)');
+    if (fresh) fresh.classList.add('rest-arrive');
+    setTimeout(() => g.remove(), 260);
+  }
 }
 
 // The session trail: one segment per exercise, pinned in the dock.
@@ -1869,7 +1893,7 @@ function strengthTimelineHTML(rows) {
           <circle cx="${last[0]}" cy="${last[1]}" r="3"/>
         </svg>
       </button>
-      <div class="tcard hidden" data-mdetail="${esc(row.id)}">${sinceDetailHTML(row)}</div>`;
+      <div class="tfold hidden" data-mdetail="${esc(row.id)}"><div class="tfold-in"><div class="tcard">${sinceDetailHTML(row)}</div></div></div>`;
   };
 
   // Axis: the first day, then each month start that has room for its label.

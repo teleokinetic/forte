@@ -149,6 +149,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
               background-color var(--t-press) var(--ease), color var(--t-press) var(--ease);
 }
 .upnext:active, .finishbtn:active, .road:active { transform: scale(var(--press-card)); }
+.road.pinroad:active { transform: none; }   /* something to read, with nothing behind a tap */
 .dayrow:active { background: var(--fill); }
 .restbtn:active, .rest-done:active, .rung:active, .seg:active, .setbtn:active { transform: scale(var(--press-btn)); }
 .step:active, .rest-mini:active, .gear:active { transform: scale(var(--press-key)); background: var(--fill-2); }
@@ -486,6 +487,11 @@ body::before {
   mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 10px), transparent 100%);
 }
 .restdock .rest-ghost { position: absolute; width: auto; top: 8px; left: var(--gutter); right: var(--gutter); pointer-events: none; }
+/* Timers <-> running clock: the old one fades under the new one. Nothing goes past its mark. */
+.restdock .rest-ghost.rest-fade { top: 0; left: 0; right: 0; animation: rd-fade 0.16s linear both; }
+.rest-arrive { animation: rd-arrive 0.2s var(--ease) both; }
+@keyframes rd-fade { to { opacity: 0; } }
+@keyframes rd-arrive { from { opacity: 0; transform: scale(0.98); } }
 .restdock .restbtn { --c: var(--mo); }
 .restdock .restbtn.quiet, .restdock .restbtn.heavy { --c: var(--surface); }
 .rest-half, .rest-ghost, .restdock .restbtn {
@@ -563,7 +569,7 @@ body::before {
   flex: 1; min-width: 0; text-align: left; padding: 11px 0;
   display: flex; flex-direction: column; gap: 1px;
 }
-.slot-name { font-size: 17px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; }
+.slot-name { font-size: 17px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; text-wrap: balance; }
 .note-dot {
   display: none; width: 6px; height: 6px; border-radius: 50%;
   background: var(--rose); margin-left: 7px; vertical-align: 3px;
@@ -581,10 +587,24 @@ body::before {
 .slot.open .slot-name { color: var(--rose-ink); }
 
 /* Everything under the row sits in the name's column, not the ring's. */
+/* The drawer opens and closes by height, so the rows below travel instead of
+   jumping. The cue tucks 4px up under the row, so the fold starts 4px higher
+   and clips there. No overshoot. */
 .slot-drawer {
-  margin-left: 40px; padding: 0 0 16px;
+  margin-left: 40px; margin-top: -4px; padding: 4px 0 0; overflow: hidden;
+  display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr);
+  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.05s;
+}
+.slot-drawer > .drawer-in {
+  min-height: 0;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
-  animation: reveal 0.22s var(--ease);
+}
+.drawer-in > :last-child { margin-bottom: 16px; }
+.slot-drawer.hidden, .slot.done .slot-drawer {
+  display: grid !important; grid-template-rows: 0fr; opacity: 0;
+  visibility: hidden; pointer-events: none;
+  transition: grid-template-rows var(--t-fold-close) var(--sheet), opacity 0.12s var(--ease),
+              visibility 0s linear var(--t-fold-close);
 }
 @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .slot-cue { color: var(--dim); font-size: 15px; line-height: 1.4; margin-top: -4px; }
@@ -601,6 +621,7 @@ body::before {
   padding: 9px 16px 8px 14px;
   font-size: 13.5px; font-weight: 600; color: var(--rose-ink);
   background: var(--rose-wash); border-radius: var(--r-card) var(--r-card) 0 0;
+  transition: background-color 0.3s var(--ease);
 }
 .gh-live, .gh-done { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
 .gh-live .ico { width: 15px; height: 15px; }
@@ -685,7 +706,6 @@ body::before {
 .slot.done .slot-name, .slot.done .slot-sub, .slot.done .val {
   opacity: 0.5; transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.82s;
 }
-.slot.done .slot-drawer { display: none; }
 
 .warmup {
   padding: 9px 11px; border-radius: var(--r-ctl);
@@ -930,7 +950,7 @@ body::before {
   border-radius: 999px; padding: 5px 11px;
   color: var(--on-rose); background: var(--rose);
 }
-.nact-names { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+.nact-names { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; text-wrap: balance; }
 .nalmost { color: var(--dim); font-size: 14.5px; line-height: 1.35; padding: 11px 0 12px; border-top: 0.5px solid var(--sep); }
 .nempty { color: var(--dim); font-size: 15px; padding: 12px 0; }
 .msub.up { color: var(--rose-ink); font-weight: 500; }
@@ -939,7 +959,19 @@ body::before {
 
 .tcard {
   background: var(--inset); border-radius: 14px;
-  margin: 0 12px 12px; padding: 10px 12px 12px; animation: reveal 0.22s var(--ease);
+  margin: 0 12px 12px; padding: 10px 12px 12px;
+}
+/* A lift's history opens by height, in the same manner as the session drawer. */
+.tfold {
+  display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr);
+  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.05s;
+}
+.tfold > .tfold-in { min-height: 0; overflow: hidden; }
+.tfold.hidden {
+  display: grid !important; grid-template-rows: 0fr; opacity: 0;
+  visibility: hidden; pointer-events: none;
+  transition: grid-template-rows var(--t-fold-close) var(--sheet), opacity 0.12s var(--ease),
+              visibility 0s linear var(--t-fold-close);
 }
 .hist { width: 100%; height: auto; color: var(--rose); overflow: visible; }
 .hist text { font-family: var(--num); font-weight: 600; font-size: 13px; fill: var(--dim); text-anchor: middle; }
@@ -957,12 +989,12 @@ body::before {
 }
 .trow { width: 100%; position: relative; text-align: left; transition: background-color 0.16s var(--ease); }
 .trow:active { background: var(--fill); }
-.trow + .trow::before, .tcard + .trow::before {
+.trow + .trow::before, .tfold + .trow::before {
   content: ''; position: absolute; top: 0; left: 14px; right: 0;
   border-top: 0.5px solid var(--sep);
 }
 .trow-l { display: flex; flex-direction: column; min-width: 0; }
-.trow-name { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+.trow-name { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; }
 .trow-v { display: flex; align-items: baseline; gap: 6px; margin-top: 1px; }
 .trow-v b {
   font-family: var(--num); font-variant-numeric: tabular-nums;
@@ -1112,8 +1144,9 @@ body::before {
 
 /* ---------- the session sheet ----------
    Home → session: the session rises from the bottom while a still copy of
-   home (the ghost) recedes underneath. Session → home: the ghost of the
-   session drops away and home eases back up. iOS sheet curve. */
+   home (the ghost) recedes and dims underneath. Session → home: the ghost of
+   the session drops away at once and home eases back up. iOS sheet curve.
+   The moving edge carries the same hairline and warm shadow as the pushes. */
 .ghost {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
   background: var(--bg);
@@ -1125,17 +1158,21 @@ body::before {
 .ghost .dock { position: static; }
 .ghost .dock::after { content: none; }
 .ghost.recede { animation: recede 0.5s var(--sheet) both; transform-origin: 50% 30%; }
-.ghost.drop { z-index: 8; animation: drop 0.42s cubic-bezier(0.4, 0, 0.8, 0.4) both; border-radius: var(--r-card) var(--r-card) 0 0; }
+.ghost.drop {
+  z-index: 8; animation: drop var(--t-leave) var(--sheet) both; border-radius: var(--r-card) var(--r-card) 0 0;
+  box-shadow: 0 -1px 0 var(--sep), 0 -12px 32px rgba(60, 20, 30, 0.16);
+}
 #app.sheet-in {
   position: relative; z-index: 2; background: var(--bg); min-height: 100dvh;
   border-radius: var(--r-card) var(--r-card) 0 0;
+  box-shadow: 0 -1px 0 var(--sep), 0 -12px 32px rgba(60, 20, 30, 0.16);
   animation: sheetin var(--t-sheet) var(--sheet) both;
 }
 #app.emerge { animation: emerge 0.5s var(--sheet) both; transform-origin: 50% 30%; }
 @keyframes sheetin { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes recede { to { transform: scale(0.955) translateY(-12px); opacity: 0; } }
+@keyframes recede { to { transform: scale(0.955) translateY(-12px); opacity: 0.5; } }
 @keyframes drop { to { transform: translateY(100%); } }
-@keyframes emerge { from { transform: scale(0.955) translateY(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes emerge { from { transform: scale(0.955) translateY(-12px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 
 /* Pushes: the new page slides in from the right over the old one, which
    drifts left a little and dims; Back reverses it. Same curve as the sheet. */
