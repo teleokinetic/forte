@@ -7,6 +7,7 @@ const CACHE = 'forte-v3.8.1';
 const CRITICAL = [
   './',
   'index.html',
+  'shared.css',
   'styles.css',
   'app.js',
   'seed.js',

@@ -98,11 +98,7 @@
 :root {
   --num: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
   --body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-  --r-card: 18px;
-  --r-ctl: 12px;
-  --r-sm: 9px;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* curves, times, corners and pressed sizes live in shared.css */
   --gutter: 16px;
 }
 
@@ -149,15 +145,15 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .upnext, .dayrow, .restbtn, .rest-mini, .rest-done, .ring, .rung, .val,
 .step, .finishbtn, .seg, .setbtn, .progrow, .mrow, .road, .gear, .backlink,
 .switch, .grow-link, .slot-main {
-  transition: transform 0.16s var(--ease), opacity 0.16s var(--ease),
-              background-color 0.16s var(--ease), color 0.16s var(--ease);
+  transition: transform var(--t-press) var(--ease), opacity var(--t-press) var(--ease),
+              background-color var(--t-press) var(--ease), color var(--t-press) var(--ease);
 }
-.upnext:active, .finishbtn:active, .road:active { transform: scale(0.982); }
+.upnext:active, .finishbtn:active, .road:active { transform: scale(var(--press-card)); }
 .dayrow:active { background: var(--fill); }
-.restbtn:active, .rest-done:active, .rung:active, .seg:active, .setbtn:active { transform: scale(0.96); }
-.step:active, .rest-mini:active, .gear:active { transform: scale(0.92); background: var(--fill-2); }
-.ring:active { transform: scale(0.88); }
-.backlink:active, .slot-main:active, .val:active { opacity: 0.55; }
+.restbtn:active, .rest-done:active, .rung:active, .seg:active, .setbtn:active { transform: scale(var(--press-btn)); }
+.step:active, .rest-mini:active, .gear:active { transform: scale(var(--press-key)); background: var(--fill-2); }
+.ring:active { transform: scale(var(--press-ring)); }
+.backlink:active, .slot-main:active, .val:active { opacity: var(--press-dim); }
 .mrow:active, .progrow:active, .grow-link:active { background: var(--fill); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -255,7 +251,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   position: relative; overflow: hidden;
   display: flex; flex-direction: column;
   background: var(--surface); box-shadow: var(--card-shadow);
-  border-radius: 26px; padding: 22px 20px 20px;
+  border-radius: var(--r-hero); padding: 22px 20px 20px;
 }
 .upnext-k { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--rose-ink); }
 .upnext-glyph { display: flex; color: var(--rose); }
@@ -269,7 +265,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .upnext-sub { color: var(--dim); font-size: 17px; margin-top: 2px; }
 .upnext-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 26px; }
 .upnext-go {
-  height: 54px; min-width: 148px; padding: 0 22px; border-radius: 16px;
+  height: 54px; min-width: 148px; padding: 0 22px; border-radius: var(--r-btn);
   background: var(--rose); color: var(--on-rose);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   font-size: 17px; font-weight: 600;
@@ -429,7 +425,7 @@ body::before {
   height: 64px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   background: var(--rose); color: var(--on-rose);
-  border-radius: 16px; padding: 0 10px;
+  border-radius: var(--r-btn); padding: 0 10px;
 }
 .restbtn .ico { width: 18px; height: 18px; opacity: 0.78; }
 .restbtn-t {
@@ -443,7 +439,7 @@ body::before {
 .rest-running {
   position: relative; overflow: hidden; height: 64px;
   background: var(--surface); box-shadow: var(--card-shadow);
-  border-radius: 16px; padding: 0 12px 0 16px;
+  border-radius: var(--r-btn); padding: 0 12px 0 16px;
   display: flex; align-items: center;
 }
 .rest-fill {
@@ -469,7 +465,7 @@ body::before {
 
 .rest-done {
   width: 100%; height: 64px; background: var(--rose); color: var(--on-rose);
-  border-radius: 16px; font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+  border-radius: var(--r-btn); font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
   text-align: center;
   animation: restpulse 0.9s ease-in-out infinite alternate;
 }
@@ -761,7 +757,7 @@ body::before {
 .finishbtn {
   width: 100%; height: 56px; margin-top: 18px;
   background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow);
-  border-radius: 16px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  border-radius: var(--r-btn); font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
   text-align: center;
 }
 .finishbtn.solid, .finishbtn.ready { background: var(--rose); color: var(--on-rose); box-shadow: none; }
@@ -1118,7 +1114,6 @@ body::before {
    Home → session: the session rises from the bottom while a still copy of
    home (the ghost) recedes underneath. Session → home: the ghost of the
    session drops away and home eases back up. iOS sheet curve. */
-:root { --sheet: cubic-bezier(0.32, 0.72, 0, 1); }
 .ghost {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
   background: var(--bg);
@@ -1130,11 +1125,11 @@ body::before {
 .ghost .dock { position: static; }
 .ghost .dock::after { content: none; }
 .ghost.recede { animation: recede 0.5s var(--sheet) both; transform-origin: 50% 30%; }
-.ghost.drop { z-index: 8; animation: drop 0.42s cubic-bezier(0.4, 0, 0.8, 0.4) both; border-radius: 18px 18px 0 0; }
+.ghost.drop { z-index: 8; animation: drop 0.42s cubic-bezier(0.4, 0, 0.8, 0.4) both; border-radius: var(--r-card) var(--r-card) 0 0; }
 #app.sheet-in {
   position: relative; z-index: 2; background: var(--bg); min-height: 100dvh;
-  border-radius: 18px 18px 0 0;
-  animation: sheetin 0.52s var(--sheet) both;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  animation: sheetin var(--t-sheet) var(--sheet) both;
 }
 #app.emerge { animation: emerge 0.5s var(--sheet) both; transform-origin: 50% 30%; }
 @keyframes sheetin { from { transform: translateY(100%); } to { transform: none; } }
@@ -1144,14 +1139,14 @@ body::before {
 
 /* Pushes: the new page slides in from the right over the old one, which
    drifts left a little and dims; Back reverses it. Same curve as the sheet. */
-.ghost.behind { animation: behind 0.5s var(--sheet) both; }
-.ghost.away { z-index: 8; animation: away 0.42s var(--sheet) both; box-shadow: -1px 0 0 var(--sep), -12px 0 32px rgba(60, 20, 30, 0.16); }
+.ghost.behind { animation: behind var(--t-push) var(--sheet) both; }
+.ghost.away { z-index: 8; animation: away var(--t-pop) var(--sheet) both; box-shadow: -1px 0 0 var(--sep), -12px 0 32px rgba(60, 20, 30, 0.16); }
 #app.push-in {
   position: relative; z-index: 2; background: var(--bg); min-height: 100dvh;
   box-shadow: -1px 0 0 var(--sep), -12px 0 32px rgba(60, 20, 30, 0.16);
-  animation: pushin 0.5s var(--sheet) both;
+  animation: pushin var(--t-push) var(--sheet) both;
 }
-#app.pop-in { animation: popin 0.42s var(--sheet) both; }
+#app.pop-in { animation: popin var(--t-pop) var(--sheet) both; }
 @keyframes pushin { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes behind { to { transform: translateX(-28%); opacity: 0.55; } }
 @keyframes away { to { transform: translateX(100%); } }

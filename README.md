@@ -34,3 +34,33 @@ which also keeps her tabs in the *Gym Log* Google Sheet. Restore from Drive on a
 
 Design: the system font carries words; Barlow Condensed (`fonts/`) is for
 numbers only. One line per exercise; tap a row for its drawer.
+
+## Shared with Strength Rebuild
+
+`shared.css` holds how things move and feel: the curves, a few lengths of time,
+the corners and the pressed sizes. Names only, no colour. **The same bytes live
+in both repos.** Change it in one app, copy it to the other in the same sitting,
+and run the counter in both:
+
+    python3 tools/count.py --other ../strength-rebuild
+
+The counter prints how many curves, times and corners `styles.css` still types
+by hand and fails if a count has gone up, or if the two `shared.css` files
+differ. A new curve, time or corner should be a name in `shared.css`, not a
+number typed into `styles.css`. Colour, ornaments (sprig, bloom, petal, day
+glyphs) and words are Forte's own and stay in `styles.css` and `app.js`.
+
+When an engine change ships to one app, port it to the other in the same
+sitting, or write down here why not.
+
+### Motion rules
+
+From the two Marvin tap studies (Nov 2026). Read before touching motion.
+
+1. Nothing changes in one frame. The quickest change is a short fade.
+2. Big things (sheets, pages, folds) never go past their mark.
+3. Small things may go past their mark when they arrive. Nothing does when it leaves.
+4. Drawers open and close by height, so the rows below travel instead of jumping.
+5. Leaving answers the tap at once and eases out. No slow starts.
+6. Every press answers, and every press has something behind it.
+7. Transform and opacity only, plus height for folds. Everything stops under Reduce Motion.
