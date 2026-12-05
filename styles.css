@@ -1,7 +1,9 @@
-/* Forte — Morning Rosé, calmer. One gym surface, one-press rest.
-   Warm shell, one deep rose. The system font carries the words; Barlow
-   Condensed is kept for numbers only, so weights, reps and the rest clock
-   read like an instrument. Borderless cards, one radius family.
+/* Forte — v4: Morning Rosé on flat panels.
+   Warm shell, one deep rose. Blocks of rows sit on flat panels; one thing
+   per screen floats (Up next, on home), and sheets float over the page.
+   Words are the system font in five sizes and two weights with one grey
+   for second lines; Barlow Condensed is kept for numbers, so weights, reps
+   and the rest clock read like an instrument.
    State always reads on luminance or shape, never hue alone. */
 
 @font-face {
@@ -23,14 +25,14 @@
   --bg: #F3EAE6;
   --glass: rgba(243, 234, 230, 0.86);
   --glass-clear: rgba(243, 234, 230, 0);
-  --surface: #FFFFFF;          /* cards: crisp white on a blush ground */
-  --inset: #F8EFEB;            /* panels inside cards */
+  --surface: #FFFFFF;          /* panels: crisp white on a blush ground */
+  --inset: #F8EFEB;            /* fields inside panels */
   --fill: rgba(96, 44, 54, 0.06);     /* controls */
   --fill-2: rgba(96, 44, 54, 0.11);   /* pressed / selected */
   --sep: rgba(96, 44, 54, 0.1);
   --ink: #3B2A27;
-  --dim: #87675F;
-  --faint: #9C837C;           /* quietest UI stroke that holds 3:1 on a card */
+  --dim: #87675F;             /* the one grey for second lines */
+  --faint: #9C837C;           /* strokes only: empty rings, chevrons */
   --rose: #B44E6B;
   --rose-ink: #A3415D;        /* rose as text */
   --rose-wash: rgba(180, 78, 107, 0.09);
@@ -38,8 +40,16 @@
   --rose-line: rgba(180, 78, 107, 0.26);
   --on-rose: #FFF6F3;
   --danger: #B0563B;
-  --card-shadow: 0 1px 2px rgba(96, 44, 54, 0.06), 0 0 0 0.5px rgba(96, 44, 54, 0.06);
   --seg-on: #FFFFFF;
+  --line: rgba(96, 44, 54, 0.24);      /* the crosshair on a chart */
+  --sheet-bg: #F8EFEB;                 /* = inset; fields on a sheet are white */
+  --field: #FFFFFF;
+  --scrim: rgba(59, 30, 34, 0.30);
+  --behind-bg: #3B2A27;                /* what shows around home behind a session */
+  --behind: 0.7;                       /* how much of home shows there */
+  --float: 0 -0.5px 0 var(--sep), 0 -14px 36px rgba(60, 20, 30, 0.16);
+  --panel-edge: 0 0 0 0 transparent;   /* flat panels: nothing in Rosé */
+  --card-float: 0 22px 55px rgba(96, 44, 54, 0.13), 0 8px 22px rgba(96, 44, 54, 0.08);
   color-scheme: light;
 }
 
@@ -64,8 +74,16 @@
   --rose-line: rgba(224, 139, 160, 0.3);
   --on-rose: #3C1420;
   --danger: #E8917B;
-  --card-shadow: none;
   --seg-on: #4A3A3E;
+  --line: rgba(255, 228, 234, 0.2);
+  --sheet-bg: #2A1F22;
+  --field: #33272A;
+  --scrim: rgba(8, 4, 5, 0.52);
+  --behind-bg: #000;
+  --behind: 0.5;
+  --float: 0 -0.5px 0 var(--sep), 0 -18px 44px rgba(0, 0, 0, 0.34);
+  --panel-edge: inset 0 0 0 0.5px var(--sep);
+  --card-float: 0 22px 55px rgba(0, 0, 0, 0.34), 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 0 0 0.5px var(--sep);
   color-scheme: dark;
 }
 
@@ -89,8 +107,16 @@
     --rose-line: rgba(224, 139, 160, 0.3);
     --on-rose: #3C1420;
     --danger: #E8917B;
-    --card-shadow: none;
     --seg-on: #4A3A3E;
+    --line: rgba(255, 228, 234, 0.2);
+    --sheet-bg: #2A1F22;
+    --field: #33272A;
+    --scrim: rgba(8, 4, 5, 0.52);
+    --behind-bg: #000;
+    --behind: 0.5;
+    --float: 0 -0.5px 0 var(--sep), 0 -18px 44px rgba(0, 0, 0, 0.34);
+    --panel-edge: inset 0 0 0 0.5px var(--sep);
+    --card-float: 0 22px 55px rgba(0, 0, 0, 0.34), 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 0 0 0.5px var(--sep);
     color-scheme: dark;
   }
 }
@@ -100,6 +126,17 @@
   --body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
   /* curves, times, corners and pressed sizes live in shared.css */
   --gutter: 16px;
+
+  /* five sizes for words, two weights (400 and 600) */
+  --fs-xs: 13px;      /* labels, week letters */
+  --fs-s: 15px;       /* second lines */
+  --fs-m: 17px;       /* names, body, buttons */
+  --fs-l: 28px;       /* page titles */
+  --fs-xl: 44px;      /* the day on home */
+
+  --orn: 0.42;        /* ornament strength: the sprig, the floor line */
+  /* where the session's top edge sits: just under the status bar */
+  --sheet-top: calc(max(env(safe-area-inset-top, 0px), 14px) + 8px);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -108,9 +145,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--body);
-  font-size: 16px;
-  line-height: 1.4;
-  letter-spacing: -0.006em;
+  font-size: var(--fs-m);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -126,6 +163,7 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
 a { color: inherit; text-decoration: none; }
 svg { display: block; }
 h1 { font: inherit; }
+b { font-weight: 600; }
 
 /* no spinners on number fields — the steppers do that job */
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -141,29 +179,21 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 
 .ico { width: 20px; height: 20px; flex: none; }
 
-/* Press feedback: everything tappable gives a little under the thumb. */
-.upnext, .dayrow, .restbtn, .rest-mini, .rest-done, .ring, .rung, .val,
-.step, .finishbtn, .seg, .setbtn, .progrow, .mrow, .road, .gear, .backlink,
-.switch, .grow-link, .slot-main {
+/* Press feedback: everything tappable answers the thumb. A button gives a
+   little; a row on a panel tints behind the finger. */
+.upnext-go, .dayrow, .restbtn, .rest-mini, .rest-done, .ring, .rung, .val,
+.step, .finishbtn, .seg, .setbtn, .progrow, .mrow, .trow, .tr-row, .road, .gear, .backlink,
+.switch, .grow-link, .slot-main, .sheet-x {
   transition: transform var(--t-press) var(--ease), opacity var(--t-press) var(--ease),
               background-color var(--t-press) var(--ease), color var(--t-press) var(--ease);
 }
-.upnext:active, .finishbtn:active, .road:active { transform: scale(var(--press-card)); }
+.finishbtn:active, .road:active { transform: scale(var(--press-card)); }
 .road.pinroad:active { transform: none; }   /* something to read, with nothing behind a tap */
-.dayrow:active { background: var(--fill); }
-.restbtn:active, .rest-done:active, .rung:active, .seg:active, .setbtn:active { transform: scale(var(--press-btn)); }
-.step:active, .rest-mini:active, .gear:active { transform: scale(var(--press-key)); background: var(--fill-2); }
+.upnext:active .upnext-go, .restbtn:active, .rest-done:active, .rung:active, .seg:active, .setbtn:active { transform: scale(var(--press-btn)); }
+.step:active, .rest-mini:active, .gear:active, .sheet-x:active { transform: scale(var(--press-key)); background: var(--fill-2); }
 .ring:active { transform: scale(var(--press-ring)); }
 .backlink:active, .slot-main:active, .val:active { opacity: var(--press-dim); }
-.mrow:active, .progrow:active, .grow-link:active { background: var(--fill); }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-  .rest-ghost { display: none; }
-  .splash .sprig path { stroke-dashoffset: 0; fill-opacity: 0.2; }
-  .ring .ring-check { transition: none !important; }
-  .petal-lift, .ghost { display: none; }
-}
+.dayrow:active, .mrow:active, .trow:active, .tr-row:active, .progrow:active, .grow-link:active { background: var(--fill); }
 
 /* ---------- layout ---------- */
 
@@ -177,35 +207,38 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   display: flex; align-items: center; justify-content: space-between;
   min-height: 44px; margin-bottom: 4px; gap: 10px;
 }
-.wordmark {
-  font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
-  color: var(--rose-ink);
-}
 .gear {
-  width: 38px; height: 38px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--fill); color: var(--dim);
+  width: 44px; height: 44px; border-radius: 50%; margin: -4px -10px 0 0;
+  display: grid; place-items: center; color: var(--dim); flex: none;
 }
+.gear .ico { width: 22px; height: 22px; }
 /* Padded out to a ~44pt target (negative margin keeps the layout). */
 .backlink {
   display: inline-flex; align-items: center; gap: 2px;
-  font-size: 17px; font-weight: 500; color: var(--rose-ink);
+  font-size: var(--fs-m); color: var(--rose-ink);
   padding: 10px 14px 10px 10px; margin: -10px -14px -10px -10px;
 }
 .backlink .ico { width: 22px; height: 22px; margin-left: -4px; }
 
-.pagehead {
-  font-size: 30px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.12;
-  margin: 2px 0 4px;
-}
-/* Section labels: sentence case, small and calm — no caps anywhere. */
-.sechead {
-  font-size: 15px; font-weight: 600; color: var(--dim); letter-spacing: -0.005em;
-  margin: 24px 4px 8px;
-}
+/* The session's bar is its title, on one line: Início closes it on the
+   left, the day over its focus sits in the middle, the day's mark on the right. */
+.sheetbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 48px; margin-bottom: 2px; }
+.sheetbar .backlink { justify-self: start; }
+.sheetbar-t { text-align: center; min-width: 0; }
+.sheetbar .dayhead-name { font-size: var(--fs-m); letter-spacing: -0.012em; line-height: 1.2; }
+.sheetbar .dayhead-sub { font-size: var(--fs-xs); margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheetbar .daymark { justify-self: end; width: 36px; height: 36px; border-radius: var(--r-ctl); }
+.sheetbar .dayglyph { width: 24px; height: 24px; }
 
+.pagehead { font-size: var(--fs-l); font-weight: 600; letter-spacing: -0.024em; line-height: 1.15; margin: 2px 0 4px; }
+/* Section labels: sentence case, small, the one grey — no caps anywhere. */
+.sechead { font-size: var(--fs-xs); font-weight: 600; color: var(--dim); margin: 24px 4px 8px; }
+
+/* Surfaces. Blocks of rows sit on flat panels: no shadow in Rosé, a
+   hairline edge in the evening. One thing per screen floats on a soft,
+   deep, warm shadow: Up next, on home. Sheets float too. */
 .card, .group {
-  background: var(--surface); box-shadow: var(--card-shadow);
+  background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-card);
 }
 .group { overflow: hidden; }
@@ -214,27 +247,25 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 
 .daymark {
   width: 40px; height: 40px; flex: none; display: grid; place-items: center;
-  background: var(--rose-wash); color: var(--rose); border-radius: 12px;
+  background: var(--rose-wash); color: var(--rose); border-radius: var(--r-ctl);
 }
 .dayglyph { width: 26px; height: 26px; }
 
 .fieldmark { display: flex; justify-content: center; margin-top: 36px; }
-.sprig { width: 34px; height: 54px; color: var(--rose); opacity: 0.42; }
+.sprig { width: 34px; height: 54px; color: var(--rose); opacity: var(--orn); }
 
 .bloom-mini { width: 15px; height: 15px; color: var(--rose); flex: none; }
 
 /* ---------- home ----------
-   Greeting, one decisive Up next card with the sprig standing on its
-   floor, this week as seven dots, then the other days and Progresso as
-   plain rows. Fits one iPhone screen. */
+   The date over a quiet greeting; Up next as the one floating card, with
+   the sprig standing on its floor and Start full width under it; this week
+   as seven dots; then the other days and Progresso as rows on one flat
+   panel. Fits one iPhone screen. */
 
 #app[data-view="home"] { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
-.topbar.home { margin-bottom: 0; }
-.topdate { font-size: 15px; font-weight: 500; color: var(--dim); }
-.topbar.home .gear { width: 44px; height: 44px; margin-right: -2px; }
-
-.greet { margin: 4px 0 22px; }
-.greet-ola { font-size: clamp(26px, 7.7vw, 30px); font-weight: 700; letter-spacing: -0.026em; line-height: 1.15; }
+.topbar.home { align-items: flex-start; padding-top: 8px; margin-bottom: 0; }
+.topdate { font-size: var(--fs-s); color: var(--dim); }
+.greet-ola { font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.012em; line-height: 1.3; }
 
 .daycard-live, .daycard-done {
   color: var(--rose-ink); font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -243,18 +274,15 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--rose);
   box-shadow: 0 0 0 3px var(--rose-wash);
 }
-.daymark.lg { width: 52px; height: 52px; border-radius: 15px; }
-.daymark.lg .dayglyph { width: 34px; height: 34px; }
+.daycard-done .bloom-mini { width: 14px; height: 14px; }
 
-/* Up next: Start on the left, the sprig standing on the card's floor to
-   the right — the title gets the full width. */
 .upnext {
   position: relative; overflow: hidden;
   display: flex; flex-direction: column;
-  background: var(--surface); box-shadow: var(--card-shadow);
-  border-radius: var(--r-hero); padding: 22px 20px 20px;
+  background: var(--surface); box-shadow: var(--card-float);
+  border-radius: var(--r-hero); padding: 22px 20px 20px; margin-top: 24px;
 }
-.upnext-k { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--rose-ink); }
+.upnext-k { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 600; color: var(--rose-ink); }
 .upnext-glyph { display: flex; color: var(--rose); }
 .upnext-glyph .dayglyph { width: 20px; height: 20px; }
 .upnext-k.live { gap: 7px; }
@@ -262,36 +290,38 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--rose);
   box-shadow: 0 0 0 3px var(--rose-wash);
 }
-.upnext-name { font-size: 44px; font-weight: 700; letter-spacing: -0.038em; line-height: 1.04; margin-top: 6px; }
-.upnext-sub { color: var(--dim); font-size: 17px; margin-top: 2px; }
-.upnext-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 26px; }
+.upnext-name { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.036em; line-height: 1.05; margin-top: 6px; }
+.upnext-sub { color: var(--dim); font-size: var(--fs-m); margin-top: 3px; }
+/* The card's floor: one fine line across the card, lifting a little where
+   the sprig stands. Start sits under it, full width. */
+.floor { position: relative; display: block; height: 16px; margin: 70px -20px 0; color: var(--rose); }
+.floor-line { position: absolute; right: 0; bottom: 0; opacity: var(--orn); }
+.sprig.upnext-sprig { position: absolute; right: 20px; bottom: 7px; width: 58px; height: 92px; }
 .upnext-go {
-  height: 54px; min-width: 148px; padding: 0 22px; border-radius: var(--r-btn);
+  height: 56px; border-radius: var(--r-btn); margin-top: 18px;
   background: var(--rose); color: var(--on-rose);
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  font-size: 17px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-m); font-weight: 600;
 }
-.upnext-go .ico { width: 16px; height: 16px; }
-.sprig.upnext-sprig { width: 58px; height: 92px; margin: -56px 6px -20px 0; opacity: 0.42; }
 
 /* This week: seven dots under their letters. Filled = trained; a rose
    ring = a day still planned; today's letter sits in a small capsule. */
 .week { margin: 24px 4px 0; }
 .week-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.week-k { font-size: 15px; font-weight: 600; }
-.week-n { font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.week-k { font-size: var(--fs-s); font-weight: 600; }
+.week-n { font-size: var(--fs-s); color: var(--dim); font-variant-numeric: tabular-nums; }
 .wk-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .wk-day { display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .wk-l {
-  font-size: 12px; font-weight: 600; color: var(--dim);
+  font-size: var(--fs-xs); color: var(--dim);
   min-width: 22px; text-align: center; padding: 2px 0; border-radius: 999px;
 }
-.wk-day.today .wk-l { color: var(--rose-ink); background: var(--rose-wash); font-weight: 700; }
+.wk-day.today .wk-l { color: var(--rose-ink); background: var(--rose-wash); font-weight: 600; }
 .wk-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--faint); }
 .wk-dot.done { background: var(--rose); box-shadow: none; }
 .wk-dot.plan { box-shadow: inset 0 0 0 1.5px var(--rose); }
 
-/* The other days and Progresso: one inset-grouped list. */
+/* The other days and Progresso: rows on one flat panel, each led by its mark. */
 .homerows { margin-top: 24px; }
 .dayrow {
   display: flex; align-items: center; gap: 12px; min-height: 54px;
@@ -305,27 +335,29 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .dr-glyph .dayglyph, .dr-glyph .ico { width: 22px; height: 22px; }
 .dr-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .dayrow > .dr-name { flex: 1; min-width: 0; }
-.dr-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.dr-sub { color: var(--dim); font-size: 13.5px; }
-.dr-when { color: var(--dim); font-size: 14px; white-space: nowrap; }
+.dr-name { font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.012em; }
+.dr-sub { color: var(--dim); font-size: var(--fs-s); }
+.dr-when { color: var(--dim); font-size: var(--fs-s); white-space: nowrap; }
 .dayrow > .ico { width: 14px; height: 14px; color: var(--faint); }
-.daycard-done .bloom-mini { width: 14px; height: 14px; }
 .pill {
-  font-size: 13px; font-weight: 600; color: var(--rose-ink); background: var(--rose-wash);
+  font-size: var(--fs-xs); font-weight: 600; color: var(--rose-ink); background: var(--rose-wash);
   border-radius: 999px; padding: 5px 10px; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 
 /* ---------- greeting splash ----------
-   The sprig draws itself, the words rise; then the words glide up into
-   the home greeting and the page settles in beneath them. About 1.3 s,
-   tap to skip. */
+   The sprig draws itself and the words rise; then the sprig walks to its
+   place on the Up next card, the floor draws out under it, and home
+   settles in. About 1.3 s, tap to skip, off under Reduce Motion. */
 .splash {
   position: fixed; inset: 0; z-index: 60; background: var(--bg);
   display: grid; place-items: center; padding: 0 var(--gutter);
   transition: background-color 0.4s var(--ease) 0.1s;
 }
 .splash-inner { display: flex; flex-direction: column; align-items: center; transform: translateY(-5vh); }
-.splash .sprig { width: 58px; height: 92px; opacity: 0.9; margin-bottom: 16px; transition: opacity 0.2s; }
+.splash .sprig {
+  width: 58px; height: 92px; opacity: 0.9; margin-bottom: 16px; transform-origin: 0 0;
+  transition: transform 0.56s var(--sheet), opacity 0.4s var(--ease);
+}
 .splash .sprig path {
   stroke-dasharray: 1 2; stroke-dashoffset: 1; fill-opacity: 0;
   animation: draw 0.55s cubic-bezier(0.45, 0, 0.15, 1) forwards, fillin 0.35s ease 0.75s forwards;
@@ -335,29 +367,51 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .splash .sprig path:nth-child(4) { animation-delay: 0.42s, 0.85s; }
 .splash .sprig path:nth-child(5) { animation-delay: 0.34s, 0.8s; }
 .splash .sprig path:nth-child(6) { animation-delay: 0.46s, 0.88s; }
+.splash .sprig.drawn path { animation: none; stroke-dashoffset: 0; fill-opacity: 0.2; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fillin { to { fill-opacity: 0.2; } }
 .splash-ola {
-  font-size: clamp(26px, 7.7vw, 30px); font-weight: 700; letter-spacing: -0.026em; line-height: 1.15;
+  font-size: var(--fs-l); font-weight: 600; letter-spacing: -0.024em; line-height: 1.15;
   white-space: nowrap; opacity: 0;
   animation: wordsin 0.6s var(--ease) 0.3s forwards;
-  transition: transform 0.56s var(--ease);
 }
-.splash-date { color: var(--dim); font-size: 15px; font-weight: 500; margin-top: 6px; opacity: 0; animation: wordsin 0.6s var(--ease) 0.45s forwards; transition: opacity 0.2s; }
+.splash-date { color: var(--dim); font-size: var(--fs-s); margin-top: 6px; opacity: 0; animation: wordsin 0.6s var(--ease) 0.45s forwards; }
 @keyframes wordsin { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .splash.settling { background-color: transparent; pointer-events: none; }
-.splash.settling .sprig, .splash.settling .splash-date { opacity: 0 !important; animation: none; }
-body.splashing #app .greet-ola, body.settle-in #app .greet-ola { opacity: 0; }
-body.settle-in #app > :not(.greet) { animation: rise 0.5s var(--ease) both; }
-body.settle-in #app > :nth-child(3) { animation-delay: 0.06s; }
-body.settle-in #app > :nth-child(4) { animation-delay: 0.12s; }
-body.settle-in #app > :nth-child(n+5) { animation-delay: 0.18s; }
+.splash.settling .splash-ola, .splash.settling .splash-date { animation: wordsout 0.2s var(--ease) forwards; }
+@keyframes wordsout { from { opacity: 1; } to { opacity: 0; translate: 0 -6px; } }
+body.splashing #app .upnext-sprig, body.settle-in #app .upnext-sprig { opacity: 0; }
+body.settle-in #app > * { animation: rise 0.5s var(--ease) both; }
+body.settle-in #app > :nth-child(2) { animation-delay: 0.06s; }
+body.settle-in #app > :nth-child(3) { animation-delay: 0.12s; }
+body.settle-in #app > :nth-child(n+4) { animation-delay: 0.18s; }
+body.settle-in #app .floor-line path { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: draw 0.5s cubic-bezier(0.45, 0, 0.15, 1) 0.06s forwards; }
 
-/* ---------- day header ---------- */
+/* ---------- page head ---------- */
 
-.dayhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 8px; }
-.dayhead-name { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; }
-.dayhead-sub { color: var(--dim); font-size: 16px; margin-top: 2px; }
+.dayhead-name { font-size: var(--fs-l); font-weight: 600; letter-spacing: -0.024em; line-height: 1.15; }
+.dayhead-sub { color: var(--dim); font-size: var(--fs-s); margin-top: 2px; }
+
+/* ---------- the session is a sheet ----------
+   It stops just under the status bar with a round top edge, and home stays
+   showing behind it: a still copy, a little smaller and dimmed. Scroll and
+   the band above frosts over so rows never pass under the clock sharp. */
+#app[data-view="day"] {
+  position: relative; z-index: 2; background: var(--bg);
+  margin-top: var(--sheet-top); padding-top: 4px;
+  min-height: calc(100dvh - var(--sheet-top));
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--float);
+}
+.backdrop { position: fixed; inset: 0; z-index: 1; background: var(--behind-bg); overflow: hidden; pointer-events: none; }
+.backdrop-in {
+  position: absolute; inset: 0; background: var(--bg); overflow: hidden;
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--sheet-top) - 12px)) scale(0.93);
+  border-radius: var(--r-sheet); opacity: var(--behind);
+}
+.backdrop.recede .backdrop-in { animation: recede var(--t-push) var(--sheet) both; }
+@keyframes recede { from { transform: none; opacity: 1; border-radius: 0; } }
 
 /* ---------- dock: trail + rest, frosted and pinned ----------
    The session scrolls under it; every rest state is the same height so
@@ -368,7 +422,7 @@ body.settle-in #app > :nth-child(n+5) { animation-delay: 0.18s; }
   background: var(--glass);
   -webkit-backdrop-filter: saturate(180%) blur(22px);
   backdrop-filter: saturate(180%) blur(22px);
-  margin: 0 calc(-1 * var(--gutter)) 8px;
+  margin: 0 calc(-1 * var(--gutter)) 4px;
   padding: 8px var(--gutter) 10px;
 }
 /* Edge fade: once the dock is pinned, the list doesn't get sliced off
@@ -385,7 +439,8 @@ body.settle-in #app > :nth-child(n+5) { animation-delay: 0.18s; }
    she is. (scrollbar-width covers Safari 18.2+, the pseudo-element the rest.) */
 html[data-view="day"] { scrollbar-width: none; }
 html[data-view="day"]::-webkit-scrollbar { display: none; width: 0; height: 0; }
-/* Matching strip over the status bar / Dynamic Island band. */
+/* Matching strip over the status bar / Dynamic Island band. On a session it
+   stays clear until the page scrolls, so home shows above the sheet's edge. */
 body::before {
   content: '';
   position: fixed; top: 0; left: 0; right: 0;
@@ -394,7 +449,9 @@ body::before {
   -webkit-backdrop-filter: saturate(180%) blur(22px);
   backdrop-filter: saturate(180%) blur(22px);
   z-index: 6; pointer-events: none;
+  transition: opacity 0.2s var(--ease);
 }
+html[data-view="day"]:not(.scrolled) body::before { opacity: 0; }
 
 .trail { display: flex; align-items: center; gap: 10px; margin: 0 2px 9px; }
 .trail-bar { display: flex; gap: 3px; flex: 1; }
@@ -433,13 +490,13 @@ body::before {
   font-family: var(--num); font-weight: 600; font-size: 30px; line-height: 1;
   font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
 }
-.restbtn.quiet { background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow); }
+.restbtn.quiet { background: var(--surface); color: var(--ink); box-shadow: var(--panel-edge); }
 .restbtn.quiet .ico { color: var(--dim); opacity: 1; }
 
 /* Running rest is the box that fills as she rests — the box is the clock. */
 .rest-running {
   position: relative; overflow: hidden; height: 64px;
-  background: var(--surface); box-shadow: var(--card-shadow);
+  background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-btn); padding: 0 12px 0 16px;
   display: flex; align-items: center;
 }
@@ -450,11 +507,11 @@ body::before {
 }
 .rest-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; }
 .rest-time {
-  font-family: var(--num); font-weight: 600; font-size: 40px; line-height: 1;
-  font-variant-numeric: tabular-nums; letter-spacing: 0.01em; min-width: 78px;
+  font-family: var(--num); font-weight: 600; font-size: 44px; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.01em; min-width: 84px;
 }
 .rest-label {
-  font-size: 15px; font-weight: 500; color: var(--dim); flex: 1; min-width: 0;
+  font-size: var(--fs-s); color: var(--dim); flex: 1; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .rest-mini {
@@ -466,7 +523,7 @@ body::before {
 
 .rest-done {
   width: 100%; height: 64px; background: var(--rose); color: var(--on-rose);
-  border-radius: var(--r-btn); font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+  border-radius: var(--r-btn); font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.01em;
   text-align: center;
   animation: restpulse 0.9s ease-in-out infinite alternate;
 }
@@ -547,15 +604,16 @@ body::before {
   100% { transform: none; filter: blur(0); box-shadow: var(--z), var(--z); }
 }
 
-/* ---------- slots ---------- */
+/* ---------- the lifts ----------
+   One line per exercise: ring · name over its target · today's number, so
+   a whole day reads on one screen. Consecutive singles share a panel; a
+   dupla or trio gets its own panel with a tinted header. Tapping a row
+   opens its sheet: the cue, weight and reps, the note. */
 
 /* minmax(0,1fr): a number input's intrinsic width must never size the track */
-.slots { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-
-/* Consecutive singles share a card; pairs and trios get their own card
-   with a header. Rows are split by hairlines that start at the name. */
+.slots { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
 .slotgroup {
-  background: var(--surface); box-shadow: var(--card-shadow);
+  background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-card);
   display: grid; grid-template-columns: minmax(0, 1fr);
 }
@@ -564,68 +622,38 @@ body::before {
   content: ''; position: absolute; top: 0; left: 54px; right: 0;
   border-top: 0.5px solid var(--sep);
 }
-.slot-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.slot-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; }
 .slot-main {
-  flex: 1; min-width: 0; text-align: left; padding: 11px 0;
+  flex: 1; min-width: 0; text-align: left; padding: 8px 0 9px;
   display: flex; flex-direction: column; gap: 1px;
 }
-.slot-name { font-size: 17px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; text-wrap: balance; }
+.slot-name { font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; text-wrap: balance; }
 .note-dot {
   display: none; width: 6px; height: 6px; border-radius: 50%;
   background: var(--rose); margin-left: 7px; vertical-align: 3px;
 }
 .slot.has-note .note-dot { display: inline-block; }
 .slot-sub {
-  font-size: 14.5px; line-height: 1.3; color: var(--dim);
+  font-size: var(--fs-s); line-height: 1.3; color: var(--dim); font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.sub-t {
-  font-family: var(--num); font-weight: 500; font-size: 15.5px;
-  font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
-}
+/* The target keeps the numbers face, so a full line of sets still fits beside it. */
+.sub-t { font-family: var(--num); font-weight: 500; font-size: 16px; letter-spacing: 0.01em; }
 .sub-r.now { color: var(--rose-ink); font-weight: 600; }
 .slot.open .slot-name { color: var(--rose-ink); }
 
-/* Everything under the row sits in the name's column, not the ring's. */
-/* The drawer opens and closes by height, so the rows below travel instead of
-   jumping. The cue tucks 4px up under the row, so the fold starts 4px higher
-   and clips there. No overshoot. */
-.slot-drawer {
-  margin-left: 40px; margin-top: -4px; padding: 4px 0 0; overflow: hidden;
-  display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr);
-  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.06s;
-}
-.slot-drawer > .drawer-in {
-  min-height: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
-}
-.drawer-in > :last-child { margin-bottom: 16px; }
-.slot-drawer.hidden, .slot.done .slot-drawer {
-  display: grid !important; grid-template-rows: 0fr; opacity: 0;
-  visibility: hidden; pointer-events: none;
-  transition: grid-template-rows var(--t-fold-close) var(--sheet), opacity 0.12s var(--ease),
-              visibility 0s linear var(--t-fold-close);
-}
-@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.slot-cue { color: var(--dim); font-size: 15px; line-height: 1.4; margin-top: -4px; }
-.pair-note {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 14px; font-weight: 600; color: var(--rose-ink);
-}
-.pair-note .ico { width: 15px; height: 15px; }
-
-/* Pair / trio card: a tinted header names the deal and its rest. When
+/* Dupla / trio panel: a tinted header names the deal and its rest. When
    the last member finishes, the header turns into a small bloom. */
 .grouphead {
-  display: flex; align-items: center; min-height: 38px;
-  padding: 9px 16px 8px 14px;
-  font-size: 13.5px; font-weight: 600; color: var(--rose-ink);
+  display: flex; align-items: center; min-height: 34px;
+  padding: 8px 14px 7px;
+  font-size: var(--fs-xs); font-weight: 600; color: var(--rose-ink);
   background: var(--rose-wash); border-radius: var(--r-card) var(--r-card) 0 0;
   transition: background-color 0.3s var(--ease);
 }
 .gh-live, .gh-done { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
 .gh-live .ico { width: 15px; height: 15px; }
-.gh-rest { margin-left: auto; font-weight: 500; color: var(--dim); font-family: var(--num); font-size: 15px; font-variant-numeric: tabular-nums; }
+.gh-rest { margin-left: auto; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
 .gh-done { display: none; }
 .slotgroup.done .gh-live { display: none; }
 .slotgroup.done .gh-done { display: flex; }
@@ -645,11 +673,11 @@ body::before {
 }
 .ring::before { content: ''; position: absolute; inset: -11px; }
 .ring svg { position: absolute; inset: 0; width: 28px; height: 28px; overflow: visible; }
-.ring-track { fill: none; stroke: var(--faint); stroke-width: 2; }
+.ring-track { fill: none; stroke: var(--faint); stroke-width: 1.8; }
 .ring-arc {
   fill: none; stroke: var(--rose); stroke-width: 2.6; stroke-linecap: round;
   transform: rotate(-90deg); transform-origin: center;
-  transition: stroke-dashoffset 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+  transition: stroke-dashoffset var(--t-fold-open) var(--sheet);
 }
 .ring-fill {
   fill: var(--rose-wash); stroke: none;
@@ -662,34 +690,36 @@ body::before {
 .ring.on .ring-track { stroke: var(--rose); }
 .ring.on .ring-fill { transform: scale(1); }
 .ring.on .ring-check { stroke-dashoffset: 0; }
-/* The completion phrase: the arc closes, the fill blooms out of it, the
-   check writes itself, a petal lifts off; the row settles after. */
-.ring.fresh.on .ring-fill { animation: ringbloom 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
-.ring.fresh.on .ring-check { animation: draw 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.46s both; stroke-dashoffset: 1; }
+/* Finishing a lift, one phrase of about 0.85 s: the arc closes, the fill
+   blooms out of it, the check writes itself, one petal lifts off, and the
+   row settles. */
+.ring.fresh.on .ring-fill { animation: ringbloom 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+.ring.fresh.on .ring-check { animation: checkin 0.26s cubic-bezier(0.65, 0, 0.35, 1) 0.22s both; }
 .ring.fresh.on:not(.counting) .ring-fill { animation-delay: 0s; }
-.ring.fresh.on:not(.counting) .ring-check { animation-delay: 0.16s; }
+.ring.fresh.on:not(.counting) .ring-check { animation-delay: 0.06s; }
 @keyframes ringbloom { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes checkin { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .ring-count {
   position: absolute; inset: 0; display: grid; place-items: center;
   font-family: var(--num); font-weight: 600; font-size: 14px; line-height: 1;
   color: var(--rose-ink); font-variant-numeric: tabular-nums;
 }
-.ring.pop { animation: ringpop 0.34s var(--ease); }
-@keyframes ringpop { 0% { transform: scale(0.86); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.ring.pop { animation: ringpop 0.3s var(--ease); }
+@keyframes ringpop { 0% { transform: scale(0.9); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
 /* One petal lifts off the ring as its exercise finishes: it rises, turns
-   once and fades — after the check has written itself. */
+   and fades — the last beat of the phrase, gone by 0.85 s. */
 .petal-lift {
   position: absolute; left: 50%; top: 50%; width: 10px; height: 13px; margin: -7px 0 0 -5px;
   pointer-events: none; z-index: 2; opacity: 0;
-  animation: petallift 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+  animation: petallift 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
 }
 .petal-lift svg { width: 100%; height: 100%; }
 .petal-lift path { fill: var(--rose); fill-opacity: 0.55; stroke: var(--rose); stroke-width: 1; }
 @keyframes petallift {
   0% { opacity: 0; transform: translate(0, -2px) rotate(0deg) scale(0.6); }
   18% { opacity: 0.95; }
-  100% { opacity: 0; transform: translate(10px, -34px) rotate(200deg) scale(1); }
+  100% { opacity: 0; transform: translate(9px, -30px) rotate(170deg) scale(1); }
 }
 
 /* A lift under way keeps a soft highlight until its last set. */
@@ -701,27 +731,11 @@ body::before {
 .slotgroup > .slot:only-child { border-radius: var(--r-card); }
 
 /* Done rows settle once the check has written itself: the words dim
-   together, slowly. Undoing snaps straight back; an open drawer folds away. */
-.slot-name, .slot-sub, .slot .val { transition: opacity 0.25s ease; }
+   together. Undoing snaps straight back. */
+.slot-name, .slot-sub, .slot .val { transition: opacity 0.2s var(--ease); }
 .slot.done .slot-name, .slot.done .slot-sub, .slot.done .val {
-  opacity: 0.5; transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.82s;
+  opacity: 0.5; transition: opacity 0.4s var(--ease) 0.42s;
 }
-
-.warmup {
-  padding: 9px 11px; border-radius: var(--r-ctl);
-  background: var(--inset); font-size: 14.5px; line-height: 1.38;
-}
-.warmup-tag { font-weight: 600; color: var(--rose-ink); margin-right: 4px; }
-
-/* Rung pills: the menu as a tappable ladder; the pick feeds Progresso. */
-.rungs { display: flex; flex-wrap: wrap; gap: 6px; }
-.rung {
-  font-size: 14.5px; font-weight: 500; line-height: 1.2; text-align: left;
-  background: var(--fill); border-radius: 999px; padding: 8px 13px;
-  color: var(--ink); min-height: 36px;
-}
-.rung.on { background: var(--rose); color: var(--on-rose); font-weight: 600; }
-.rung-detail { color: var(--dim); font-size: 14px; line-height: 1.38; margin-top: -4px; }
 
 /* Today's number, right-aligned: the thing she glances for mid-set. */
 .val {
@@ -729,55 +743,119 @@ body::before {
   max-width: 46%; padding: 10px 0 10px 8px; text-align: right;
 }
 .val-num {
-  font-family: var(--num); font-weight: 600; font-size: 26px; line-height: 1;
+  font-family: var(--num); font-weight: 600; font-size: 28px; line-height: 1;
   font-variant-numeric: tabular-nums; letter-spacing: 0.005em;
 }
-.val-unit { color: var(--dim); font-size: 13px; margin-right: 4px; }
+.val-unit { color: var(--dim); font-size: var(--fs-xs); margin-right: 4px; }
 .val-reps {
   font-family: var(--num); font-weight: 600; font-size: 20px; line-height: 1;
   color: var(--dim); font-variant-numeric: tabular-nums;
 }
-.val-add { font-size: 15px; font-weight: 600; color: var(--rose-ink); margin-right: 4px; }
-.slot.open .val-reps { color: var(--ink); }
+.val-add { font-size: var(--fs-s); font-weight: 600; color: var(--rose-ink); margin-right: 4px; }
 
-.chip-edit { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-.edit-row { display: flex; gap: 8px; align-items: center; }
-.edit-tag { width: 34px; flex: none; font-size: 13px; font-weight: 500; color: var(--dim); }
+/* ---------- sheets ----------
+   One at a time, rising from the bottom on the session's own curve; the
+   page behind dims by about a third and stays where it was. Round top, a
+   handle that pulls down, never taller than the page it covers. */
+.sheet-root { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.sheet-root.in { pointer-events: auto; }
+.sheet-scrim {
+  position: absolute; inset: 0; background: var(--scrim); opacity: 0;
+  transition: opacity 0.3s ease; touch-action: none;
+}
+.sheet-root.in .sheet-scrim { opacity: 1; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px;
+  max-height: calc(100dvh - var(--sheet-top) - 22px);
+  display: flex; flex-direction: column;
+  background: var(--sheet-bg); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--float);
+  transform: translateY(100%); transition: transform var(--t-leave) var(--sheet);
+  will-change: transform;
+}
+.sheet-root.in .sheet { transform: none; transition: transform var(--t-sheet) var(--sheet); }
+.sheet-grab { height: 22px; flex: none; display: grid; place-items: center; touch-action: none; cursor: grab; }
+.sheet-grab i { width: 36px; height: 4px; border-radius: 4px; background: var(--fill-2); }
+.sheet-body {
+  padding: 4px 20px calc(env(safe-area-inset-bottom) + 20px);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+}
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; }
+.sheet-title { flex: 1; min-width: 0; touch-action: none; }
+.sheet-title b { display: block; font-size: var(--fs-m); letter-spacing: -0.012em; line-height: 1.25; text-wrap: balance; }
+.sheet-title span { display: block; font-size: var(--fs-s); color: var(--dim); font-variant-numeric: tabular-nums; margin-top: 1px; }
+.sheet-x {
+  width: 36px; height: 36px; border-radius: 50%; flex: none; margin: -4px -6px 0 0;
+  display: grid; place-items: center; background: var(--fill); color: var(--dim); position: relative;
+}
+.sheet-x::before { content: ''; position: absolute; inset: -6px; }
+.sheet-x .ico { width: 16px; height: 16px; }
+.sheet-cue { font-size: var(--fs-m); line-height: 1.4; margin-top: -2px; }
+.sheet-done {
+  font-family: var(--num); font-weight: 600; font-size: 28px; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-go { margin-top: 2px; }
+.sheet .finishbtn:not(.solid) { background: var(--field); }
+
+.pair-note {
+  display: flex; align-items: center; gap: 6px;
+  font-size: var(--fs-s); font-weight: 600; color: var(--rose-ink);
+}
+.pair-note .ico { width: 15px; height: 15px; }
+.warmup { font-size: var(--fs-s); line-height: 1.38; }
+.warmup-tag { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--dim); margin-bottom: 1px; }
+
+/* Rung pills: the menu as a tappable ladder; the pick feeds Progresso. */
+.rungs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rung {
+  font-size: var(--fs-s); line-height: 1.2; text-align: left;
+  background: var(--fill); border-radius: 999px; padding: 9px 14px;
+  color: var(--ink); min-height: 38px;
+}
+.rung.on { background: var(--rose); color: var(--on-rose); font-weight: 600; }
+.rung-detail { color: var(--dim); font-size: var(--fs-s); line-height: 1.38; margin-top: -6px; }
+
+/* Weight and reps: big keys under the thumb, the number between them. */
+.chip-edit { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.edit-row { display: flex; gap: 10px; align-items: center; }
+.edit-tag { width: 34px; flex: none; font-size: var(--fs-s); color: var(--dim); }
 .step {
-  width: 54px; height: 46px; flex: none; border-radius: var(--r-ctl);
+  width: 76px; height: 60px; flex: none; border-radius: var(--r-ctl);
   background: var(--fill); color: var(--ink);
-  font-family: var(--num); font-weight: 600; font-size: 19px;
+  font-family: var(--num); font-weight: 600; font-size: 22px;
   font-variant-numeric: tabular-nums; text-align: center;
 }
 .chip-input {
-  flex: 1; min-width: 0; height: 46px; text-align: center;
-  background: var(--inset); border: none; border-radius: var(--r-ctl);
+  flex: 1; min-width: 0; width: 0; height: 60px; text-align: center;
+  background: var(--field); border: none; border-radius: var(--r-ctl);
   box-shadow: inset 0 0 0 1px var(--sep);
-  font-family: var(--num); font-weight: 600; font-size: 24px;
+  font-family: var(--num); font-weight: 600; font-size: 34px;
   font-variant-numeric: tabular-nums;
-  transition: box-shadow 0.16s;
+  transition: box-shadow var(--t-press);
 }
 .chip-input:focus { box-shadow: inset 0 0 0 1.5px var(--rose); }
 
-/* 16px everywhere text is typed, so iOS never zooms on focus. */
+/* 17px everywhere text is typed (16 is the floor), so iOS never zooms on focus. */
 .note-edit textarea, #finishnote, #importbox, .editfield input, .editfield textarea {
-  width: 100%; display: block; background: var(--inset); border: none;
+  width: 100%; display: block; background: var(--field); border: none;
   box-shadow: inset 0 0 0 1px var(--sep);
-  border-radius: var(--r-ctl); padding: 11px 12px;
-  font-size: 16px; line-height: 1.4; resize: none;
-  transition: box-shadow 0.16s;
+  border-radius: var(--r-ctl); padding: 12px 13px;
+  font-size: var(--fs-m); line-height: 1.4; resize: none;
+  transition: box-shadow var(--t-press);
 }
 .note-edit textarea:focus, #finishnote:focus, #importbox:focus,
 .editfield input:focus, .editfield textarea:focus { box-shadow: inset 0 0 0 1.5px var(--rose); }
-#finishnote, #importbox { background: var(--surface); box-shadow: var(--card-shadow), inset 0 0 0 1px var(--sep); }
+#finishnote, #importbox, #app .editfield input, #app .editfield textarea { background: var(--surface); box-shadow: var(--panel-edge), inset 0 0 0 1px var(--sep); }
 #importbox { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 16px; resize: vertical; }
 
 /* ---------- finish ---------- */
 
 .finishbtn {
   width: 100%; height: 56px; margin-top: 18px;
-  background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow);
-  border-radius: var(--r-btn); font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  background: var(--surface); color: var(--ink); box-shadow: var(--panel-edge);
+  border-radius: var(--r-btn); font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.01em;
   text-align: center;
 }
 .finishbtn.solid, .finishbtn.ready { background: var(--rose); color: var(--on-rose); box-shadow: none; }
@@ -785,10 +863,10 @@ body::before {
 @keyframes readyin { from { transform: scale(0.96); } }
 .finishbtn.solid { margin-top: 4px; }
 .finish-wrap { display: grid; gap: 12px; }
-.finish-hint { color: var(--dim); font-size: 15px; margin: 4px 4px 0; }
+.finish-hint { color: var(--dim); font-size: var(--fs-s); margin: 4px 4px 0; }
 .discardbtn {
   display: block; margin: 10px auto 0; padding: 12px 18px;
-  background: none; border: 0; color: var(--dim); font: inherit; font-size: 15px;
+  background: none; border: 0; color: var(--dim); font: inherit; font-size: var(--fs-s);
 }
 .discardbtn.off { display: none; }
 .discardbtn.armed { color: var(--danger); font-weight: 600; }
@@ -818,46 +896,46 @@ body::before {
   0% { opacity: 0.85; transform: translate(0, 0) rotate(0); }
   100% { opacity: 0; transform: translate(var(--dx, 44px), 92px) rotate(var(--r, 200deg)); }
 }
-.boa { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; animation: rise 0.6s var(--ease) 0.5s both; }
-.fsub { color: var(--dim); font-size: 16px; margin-top: 2px; animation: rise 0.6s var(--ease) 0.65s both; }
+.boa { font-size: var(--fs-l); font-weight: 600; letter-spacing: -0.024em; animation: rise 0.6s var(--ease) 0.5s both; }
+.fsub { color: var(--dim); font-size: var(--fs-s); margin-top: 2px; animation: rise 0.6s var(--ease) 0.65s both; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
 .recap {
-  background: var(--surface); box-shadow: var(--card-shadow);
+  background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-card); padding: 12px 16px 4px;
 }
-.recap-head { font-size: 15px; font-weight: 600; color: var(--dim); margin-bottom: 2px; }
+.recap-head { font-size: var(--fs-xs); font-weight: 600; color: var(--dim); margin-bottom: 2px; }
 .rrow {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
   padding: 10px 0 11px; border-top: 0.5px solid var(--sep);
 }
 .recap-head + .rrow { border-top: none; }
-.rrow-name { font-weight: 500; font-size: 15.5px; display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.rrow-name { font-size: var(--fs-m); display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .rrow-name.dim { color: var(--dim); font-weight: 400; padding-left: 2px; }
 .rrow-note { color: var(--rose-ink); display: inline-flex; }
 .rrow-note .ico { width: 14px; height: 14px; }
 .rrow-num {
-  font-family: var(--num); font-weight: 500; font-size: 18px;
+  font-family: var(--num); font-weight: 600; font-size: 20px;
   color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .rrow-num b { color: var(--ink); font-weight: 600; }
-.rrow-rung { font-size: 15px; font-weight: 500; text-align: right; }
+.rrow-rung { font-size: var(--fs-s); text-align: right; }
 
 /* ---------- progresso ---------- */
 
 .roads { display: grid; gap: 10px; }
 .road {
   display: block; width: 100%;
-  background: var(--surface); box-shadow: var(--card-shadow);
+  background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-card); padding: 13px 16px 14px;
 }
 .road-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.road-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.road-title { font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.01em; }
 .road-goal {
-  color: var(--dim); font-size: 13.5px; text-align: right;
+  color: var(--dim); font-size: var(--fs-s); text-align: right;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
-.road-now { display: block; color: var(--dim); font-size: 14.5px; margin-top: 10px; line-height: 1.35; }
+.road-now { display: block; color: var(--dim); font-size: var(--fs-s); margin-top: 10px; line-height: 1.35; }
 .road-now b { color: var(--ink); font-weight: 600; }
 
 /* The road itself: rungs as dots on a line, the goal a small bloom. */
@@ -883,20 +961,20 @@ body::before {
 .pin-labels { display: flex; align-items: center; margin-top: 4px; }
 .pin-lab {
   flex: none; display: flex; justify-content: center; white-space: nowrap;
-  font-family: var(--num); font-weight: 500; font-size: 13px; color: var(--dim);
+  font-family: var(--num); font-weight: 600; font-size: 13px; color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
 .pin-lab.now { color: var(--rose-ink); font-weight: 600; }
 .pin-gap { flex: 1; margin: 0 3px; }
-.pin-gain { margin-top: 10px; font-size: 15px; line-height: 1.35; }
+.pin-gain { margin-top: 10px; font-size: var(--fs-s); line-height: 1.35; }
 .pin-gain b { color: var(--rose-ink); font-weight: 600; }
-.pin-now { margin-top: 2px; font-size: 13.5px; color: var(--dim); }
+.pin-now { margin-top: 2px; font-size: var(--fs-s); color: var(--dim); }
 
 /* Expanded road: its rungs as a vertical rail, the goal on top. */
 .lad {
-  background: var(--surface); box-shadow: var(--card-shadow);
+  background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-card); padding: 14px 16px 4px; margin-top: -4px;
-  animation: reveal 0.22s var(--ease);
+  animation: rise 0.22s var(--ease);
 }
 .lad-row { display: flex; gap: 12px; }
 .lad-rail { width: 16px; flex: none; display: flex; flex-direction: column; align-items: center; }
@@ -909,92 +987,67 @@ body::before {
   display: flex; justify-content: space-between; align-items: baseline;
   gap: 10px; flex: 1; min-width: 0; padding-bottom: 13px;
 }
-.lad-name { font-size: 15px; font-weight: 600; }
-.lad-row.next .lad-name { color: var(--dim); font-weight: 500; }
-.lad-meta { font-size: 13px; color: var(--dim); white-space: nowrap; }
+.lad-name { font-size: var(--fs-s); font-weight: 600; }
+.lad-row.next .lad-name { color: var(--dim); font-weight: 400; }
+.lad-meta { font-size: var(--fs-xs); color: var(--dim); white-space: nowrap; }
 .lad-row.now .lad-meta { color: var(--rose-ink); font-weight: 600; }
 
-/* Next session / since-the-start rows */
+/* Next session: what to load, first. One row per lift that reached the top
+   of its range, built like a session row: the name over a grey line, the
+   load to put on at the right in large rose numbers. */
+.nextcard { padding: 0 16px; }
+.nrow {
+  display: flex; align-items: center; gap: 14px; min-height: 60px;
+  padding: 10px 0; border-top: 0.5px solid var(--sep);
+}
+.nrow:first-child, .nalmost:first-child { border-top: none; }
+.m-l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mname { font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; text-wrap: balance; }
+.mnum { color: var(--dim); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.vload { display: inline-flex; align-items: baseline; gap: 4px; flex: none; white-space: nowrap; }
+.vload b {
+  font-family: var(--num); font-weight: 600; font-size: 28px; line-height: 1;
+  color: var(--rose-ink); font-variant-numeric: tabular-nums;
+}
+.vload i { font-style: normal; font-size: var(--fs-xs); color: var(--dim); }
+.npill {
+  flex: none; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap;
+  border-radius: 999px; padding: 5px 11px;
+  color: var(--on-rose); background: var(--rose);
+}
+.nalmost { color: var(--dim); font-size: var(--fs-s); line-height: 1.35; padding: 11px 0 12px; border-top: 0.5px solid var(--sep); }
+.nempty { color: var(--dim); font-size: var(--fs-s); padding: 12px 0; }
+.newbest { display: inline-flex; margin-right: 6px; vertical-align: -1px; }
+.newbest .bloom-mini { width: 16px; height: 16px; }
+
+/* Rows that open something (ladder roads, the program list). */
 .mrow {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px;
   padding: 10px 14px 10px 16px; text-align: left; position: relative;
 }
-.mrow + .mrow::before, .tcard + .mrow::before {
+.mrow + .mrow::before {
   content: ''; position: absolute; top: 0; left: 16px; right: 0;
   border-top: 0.5px solid var(--sep);
 }
-.m-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.mname {
-  font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.msub { color: var(--dim); font-size: 14px; line-height: 1.3; }
-.mnum {
-  font-family: var(--num); font-weight: 500; font-size: 20px; color: var(--dim);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.mnum b { color: var(--ink); font-weight: 600; }
-.m-from { color: var(--faint); }
-.mchev { display: flex; color: var(--faint); transition: transform 0.22s var(--ease), color 0.2s; }
-.mchev .ico { width: 15px; height: 15px; }
-.mrow.open .mchev { transform: rotate(90deg); color: var(--rose); }
 
-.nextcard { padding: 4px 16px; }
-.nact {
-  display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center;
-  padding: 11px 0; border-top: 0.5px solid var(--sep);
-}
-.nact:first-child, .nalmost:first-child { border-top: none; }
-.npill {
-  justify-self: start; font-size: 13.5px; font-weight: 600; white-space: nowrap;
-  border-radius: 999px; padding: 5px 11px;
-  color: var(--on-rose); background: var(--rose);
-}
-.nact-names { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; text-wrap: balance; }
-.nalmost { color: var(--dim); font-size: 14.5px; line-height: 1.35; padding: 11px 0 12px; border-top: 0.5px solid var(--sep); }
-.nempty { color: var(--dim); font-size: 15px; padding: 12px 0; }
-.msub.up { color: var(--rose-ink); font-weight: 500; }
-.newbest { display: inline-flex; margin-right: 6px; vertical-align: -1px; }
-.newbest .bloom-mini { width: 16px; height: 16px; }
-
-.tcard {
-  background: var(--inset); border-radius: 14px;
-  margin: 0 12px 12px; padding: 10px 12px 12px;
-}
-/* A lift's history opens by height, in the same manner as the session drawer. */
-.tfold {
-  display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr);
-  transition: grid-template-rows var(--t-fold-open) var(--sheet), opacity 0.2s var(--ease) 0.06s;
-}
-.tfold > .tfold-in { min-height: 0; overflow: hidden; }
-.tfold.hidden {
-  display: grid !important; grid-template-rows: 0fr; opacity: 0;
-  visibility: hidden; pointer-events: none;
-  transition: grid-template-rows var(--t-fold-close) var(--sheet), opacity 0.12s var(--ease),
-              visibility 0s linear var(--t-fold-close);
-}
-.hist { width: 100%; height: auto; color: var(--rose); overflow: visible; }
-.hist text { font-family: var(--num); font-weight: 600; font-size: 13px; fill: var(--dim); text-anchor: middle; }
-.hist .hist-date { font-weight: 500; font-size: 12px; fill: var(--faint); text-anchor: start; }
-.hist .hist-date.end { text-anchor: end; }
-.tline { color: var(--dim); font-size: 14px; margin-top: 6px; }
+.tline { color: var(--dim); font-size: var(--fs-s); margin-top: 6px; }
 
 /* Since-the-start: one shared timeline. Name and gain on the left, each
    lift's strength line on the right, all on the same calendar; month
-   guides run through every row and the axis sits at the foot. */
-.sec-note { margin: -4px 4px 10px; font-size: 13.5px; color: var(--dim); line-height: 1.35; }
+   guides run through every row and the axis sits at the foot. A row opens
+   that lift's history in a sheet. */
+.sec-note { margin: -4px 4px 10px; font-size: var(--fs-s); color: var(--dim); line-height: 1.35; }
 .trow, .taxis {
-  display: grid; grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 122px) minmax(0, 1fr);
   gap: 10px; align-items: center; padding: 11px 14px;
 }
-.trow { width: 100%; position: relative; text-align: left; transition: background-color 0.16s var(--ease); }
-.trow:active { background: var(--fill); }
-.trow + .trow::before, .tfold + .trow::before {
+.trow { width: 100%; position: relative; text-align: left; }
+.trow + .trow::before {
   content: ''; position: absolute; top: 0; left: 14px; right: 0;
   border-top: 0.5px solid var(--sep);
 }
 .trow-l { display: flex; flex-direction: column; min-width: 0; }
-.trow-name { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; }
+.trow-name { font-size: var(--fs-s); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; }
 .trow-v { display: flex; align-items: baseline; gap: 6px; margin-top: 1px; }
 .trow-v b {
   font-family: var(--num); font-variant-numeric: tabular-nums;
@@ -1002,7 +1055,7 @@ body::before {
 }
 .trow-v span {
   font-family: var(--num); font-variant-numeric: tabular-nums;
-  font-size: 14px; font-weight: 500; color: var(--dim);
+  font-size: 14px; font-weight: 600; color: var(--dim);
 }
 .tspark { width: 100%; height: auto; overflow: visible; }
 .ts-guide line { stroke: var(--sep); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -1010,7 +1063,53 @@ body::before {
 .ts-line { fill: none; stroke: var(--rose); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .tspark circle { fill: var(--rose); }
 .taxis { padding: 4px 14px 12px; border-top: 0.5px solid var(--sep); }
-.taxis text { font-family: var(--num); font-size: 14px; font-weight: 500; fill: var(--dim); }
+.taxis text { font-family: var(--num); font-size: 14px; font-weight: 600; fill: var(--dim); }
+
+/* A lift's history, in its sheet. Three things: the number (it follows a
+   finger on the chart), one line on what it means, and the chart. Rose
+   marks, text in ink and grey, no grid: two numbers at the left give the
+   scale, one hairline marks the top of the rep range, one line along the
+   bottom carries the dates. Every session is under "All sessions", closed
+   until asked for. */
+.tcard { padding: 4px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.tr-read { display: flex; align-items: baseline; gap: 4px; font-family: var(--num); font-variant-numeric: tabular-nums; line-height: 1; }
+.tr-a { font-weight: 600; font-size: 44px; }
+.tr-u { font-style: normal; font-family: var(--body); font-size: var(--fs-s); color: var(--dim); margin-right: 6px; }
+.tr-b { font-weight: 600; font-size: 26px; color: var(--dim); }
+.tr-d { margin-left: auto; font-family: var(--body); font-size: var(--fs-s); color: var(--dim); }
+.tnext { color: var(--dim); font-size: var(--fs-s); line-height: 1.4; margin-top: -4px; }
+.tr-n { font-size: var(--fs-s); color: var(--dim); margin-top: -6px; }
+.tr-n:empty { display: none; }
+.tr-svg { display: block; width: 100%; height: auto; margin-top: 8px; overflow: visible; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.tr-ax { font-family: var(--body); font-size: 12px; fill: var(--dim); font-variant-numeric: tabular-nums; }
+.tr-base { stroke: var(--sep); stroke-width: 1; }
+.tr-grid.top { stroke: var(--rose-line); stroke-width: 1; }
+.tr-line { fill: none; stroke: var(--rose); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tr-line.thin { stroke-width: 1.5; }
+.tr-dot { fill: var(--rose); stroke: var(--sheet-bg); stroke-width: 1.5; }
+.tr-dot.end { stroke-width: 2; }
+.tr-x { stroke: var(--line); stroke-width: 1; }
+.tr-focus { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+
+.tr-all { margin: 0 -20px; border-top: 0.5px solid var(--sep); }
+.tr-all summary {
+  list-style: none; cursor: pointer; padding: 13px 20px; font-size: var(--fs-s); color: var(--dim);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.tr-all summary::-webkit-details-marker { display: none; }
+.tr-all summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(45deg); margin-right: 4px; }
+.tr-all[open] summary::after { transform: rotate(-135deg); }
+.tr-list { display: grid; }
+.tr-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 9px 20px; text-align: left; position: relative; font-variant-numeric: tabular-nums;
+}
+.tr-row::before { content: ''; position: absolute; top: 0; left: 20px; right: 20px; border-top: 0.5px solid var(--sep); }
+.tr-row-d { font-size: var(--fs-s); color: var(--dim); }
+.tr-row-v { font-size: var(--fs-s); }
+.tr-row.on { background: var(--fill); }
+.tr-row.on .tr-row-d { color: var(--ink); }
+.tr-row .note-dot { display: inline-block; }
 
 .rhythm-card { padding: 14px 16px 14px; }
 .rhythm { display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; }
@@ -1019,7 +1118,7 @@ body::before {
 .wdot { width: 10px; height: 10px; border-radius: 50%; background: var(--rose); }
 .wdot.zero { background: transparent; box-shadow: inset 0 0 0 1.6px var(--faint); }
 .wdot.faded { opacity: 0.25; }
-.wl { font-size: 12px; color: var(--dim); margin-top: 6px; white-space: nowrap; }
+.wl { font-size: var(--fs-xs); color: var(--dim); margin-top: 6px; white-space: nowrap; }
 .rhythm-card .tline { margin-top: 12px; }
 
 /* ---------- settings & editor: inset-grouped lists ---------- */
@@ -1036,13 +1135,13 @@ body::before {
   content: ''; position: absolute; top: 0; left: 16px; right: 0;
   border-top: 0.5px solid var(--sep);
 }
-.setlabel { font-size: 16px; font-weight: 500; }
+.setlabel { font-size: var(--fs-m); font-weight: 400; }
 
 /* Segmented control, iOS-style: neutral track, raised selection. */
-.segwrap { display: flex; gap: 2px; background: var(--fill); border-radius: 10px; padding: 2px; }
+.segwrap { display: flex; gap: 2px; background: var(--fill); border-radius: var(--r-sm); padding: 2px; }
 .seg {
-  padding: 6px 14px; border-radius: 8px; color: var(--dim);
-  font-size: 14px; font-weight: 600; min-height: 32px;
+  padding: 6px 14px; border-radius: 7px; color: var(--dim);
+  font-size: var(--fs-s); font-weight: 600; min-height: 32px;
 }
 .seg.on {
   background: var(--seg-on); color: var(--ink);
@@ -1063,7 +1162,7 @@ body::before {
 .switch.on { background: var(--rose); }
 .switch.on::after { transform: translateX(20px); }
 
-.numfield { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 15px; }
+.numfield { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: var(--fs-s); }
 .setnum {
   width: 76px; height: 36px; text-align: center; background: var(--fill);
   border: none; border-radius: var(--r-sm);
@@ -1073,15 +1172,15 @@ body::before {
 .setnum:focus { box-shadow: inset 0 0 0 1.5px var(--rose); }
 .setbtn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 36px; padding: 7px 14px; border-radius: 10px;
+  min-height: 36px; padding: 7px 14px; border-radius: var(--r-sm);
   background: var(--fill); color: var(--ink);
-  font-size: 15px; font-weight: 500; text-align: center;
+  font-size: var(--fs-s); font-weight: 400; text-align: center;
 }
 .setbtn .ico { width: 16px; height: 16px; }
 .setbtn.danger { color: var(--danger); }
 .btnrow { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .edit-actions { justify-content: flex-start; margin-top: 2px; }
-.version { color: var(--faint); font-size: 13px; text-align: center; margin-top: 10px; }
+.version { color: var(--faint); font-size: var(--fs-xs); text-align: center; margin-top: 10px; }
 
 /* Tappable list rows (program list, settings links) */
 .grow-link {
@@ -1096,7 +1195,7 @@ body::before {
 .progrow {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
   min-height: 50px; padding: 10px 12px 10px 16px; position: relative;
-  font-weight: 500; font-size: 16px;
+  font-weight: 400; font-size: var(--fs-m);
 }
 .progrow + .progrow::before, .progrow + .grow-link::before {
   content: ''; position: absolute; top: 0; left: 16px; right: 0;
@@ -1104,14 +1203,14 @@ body::before {
 }
 .progrow-name { flex: 1; min-width: 0; }
 .progrow-target {
-  color: var(--dim); font-family: var(--num); font-weight: 500; font-size: 16px;
+  color: var(--dim); font-family: var(--num); font-weight: 600; font-size: 16px;
   white-space: nowrap; font-variant-numeric: tabular-nums;
   overflow: hidden; text-overflow: ellipsis; max-width: 45%;
 }
 .progrow .ico { width: 16px; height: 16px; color: var(--faint); }
 
 .editfield { display: grid; gap: 6px; }
-.editfield span { margin-left: 4px; font-size: 14px; font-weight: 600; color: var(--dim); }
+.editfield span { margin-left: 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--dim); }
 .editfield textarea { resize: vertical; }
 
 /* ---------- toast ---------- */
@@ -1124,7 +1223,7 @@ body::before {
   backdrop-filter: saturate(180%) blur(22px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 0 0 0.5px var(--sep);
   border-radius: 999px;
-  padding: 11px 20px; font-size: 15px; font-weight: 500; opacity: 0;
+  padding: 11px 20px; font-size: var(--fs-s); font-weight: 400; opacity: 0;
   transition: opacity 0.22s var(--ease), transform 0.3s var(--ease);
   pointer-events: none;
   max-width: calc(100vw - 40px); text-align: center; z-index: 50;
@@ -1135,18 +1234,19 @@ body::before {
 .syncrow { gap: 8px; }
 .synccode {
   flex: 1; min-width: 0; background: var(--fill); border: none; border-radius: var(--r-sm);
-  padding: 7px 10px; color: var(--ink); font-size: 16px; min-height: 36px;
+  padding: 7px 10px; color: var(--ink); font-size: var(--fs-m); min-height: 36px;
 }
 .synccode:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--rose); }
-.syncstate { color: var(--dim); font-size: 15px; text-align: right; flex: 1; min-width: 0; margin-left: 12px; }
+.syncstate { color: var(--dim); font-size: var(--fs-s); text-align: right; flex: 1; min-width: 0; margin-left: 12px; }
 .syncstate.warn { color: var(--danger); }
 .setbtn.quiet { background: none; color: var(--dim); padding-left: 6px; padding-right: 6px; }
 
-/* ---------- the session sheet ----------
-   Home → session: the session rises from the bottom while a still copy of
-   home (the ghost) recedes and dims underneath. Session → home: the ghost of
-   the session drops away at once and home eases back up. iOS sheet curve.
-   The moving edge carries the same hairline and warm shadow as the pushes. */
+/* ---------- moving between pages ----------
+   Home → session: the sheet rises while home shrinks back and dims behind
+   it, and stays there. Session → home: a still copy of the session drops
+   away at once and home comes back up to full size. Other pages push in
+   from the right over a dimmed copy of the page before; Back reverses it.
+   One curve for all of it; nothing goes past its mark. */
 .ghost {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
   background: var(--bg);
@@ -1157,22 +1257,19 @@ body::before {
 }
 .ghost .dock { position: static; }
 .ghost .dock::after { content: none; }
-.ghost.recede { animation: recede 0.5s var(--sheet) both; transform-origin: 50% 30%; }
 .ghost.drop {
-  z-index: 8; animation: drop var(--t-leave) var(--sheet) both; border-radius: var(--r-card) var(--r-card) 0 0;
-  box-shadow: 0 -1px 0 var(--sep), 0 -12px 32px rgba(60, 20, 30, 0.16);
+  z-index: 8; top: var(--sheet-top); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--float); animation: drop var(--t-leave) var(--sheet) both;
 }
-#app.sheet-in {
-  position: relative; z-index: 2; background: var(--bg); min-height: 100dvh;
-  border-radius: var(--r-card) var(--r-card) 0 0;
-  box-shadow: 0 -1px 0 var(--sep), 0 -12px 32px rgba(60, 20, 30, 0.16);
-  animation: sheetin var(--t-sheet) var(--sheet) both;
-}
-#app.emerge { animation: emerge 0.5s var(--sheet) both; transform-origin: 50% 30%; }
+.ghost.drop .ghost-page { padding-top: 4px; }
+#app.sheet-in { animation: sheetin var(--t-sheet) var(--sheet) both; }
+#app.emerge { animation: emerge var(--t-push) var(--sheet) both; transform-origin: 50% 0; }
 @keyframes sheetin { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes recede { to { transform: scale(0.955) translateY(-12px); opacity: 0.5; } }
 @keyframes drop { to { transform: translateY(100%); } }
-@keyframes emerge { from { transform: scale(0.955) translateY(-12px); opacity: 0.5; } to { transform: none; opacity: 1; } }
+@keyframes emerge {
+  from { transform: translateY(calc(var(--sheet-top) - 12px)) scale(0.93); opacity: var(--behind); }
+  to { transform: none; opacity: 1; }
+}
 
 /* Pushes: the new page slides in from the right over the old one, which
    drifts left a little and dims; Back reverses it. Same curve as the sheet. */
@@ -1188,3 +1285,14 @@ body::before {
 @keyframes behind { to { transform: translateX(-28%); opacity: 0.55; } }
 @keyframes away { to { transform: translateX(100%); } }
 @keyframes popin { from { transform: translateX(-28%); opacity: 0.55; } to { transform: none; opacity: 1; } }
+
+/* ---------- Reduce Motion ----------
+   Last in the file so nothing above outranks it: no transitions, no
+   animations, and everything that draws itself is simply drawn. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .rest-ghost { display: none; }
+  .splash .sprig path { stroke-dashoffset: 0; fill-opacity: 0.2; }
+  .ring.on .ring-check { stroke-dashoffset: 0 !important; }
+  .petal-lift, .ghost { display: none; }
+}

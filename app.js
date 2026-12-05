@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '3.9.0';
+const APP_VERSION = '4.0.0';
 
 let state = null;
 
@@ -756,18 +756,24 @@ function reducedMotion() { return matchMedia('(prefers-reduced-motion: reduce)')
 
 function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
 
-// Home: the date and the gear. A session is a sheet over home, so it
-// closes downward to Início; every other page steps back.
-function topbar(backTo, sheet) {
+// Home: the date over a quiet greeting, and the gear. A session is a sheet
+// over home, so it closes downward to Início; every other page steps back.
+function topbar(backTo, sheet, day) {
   if (!backTo) {
     const date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-    return `<div class="topbar home"><div class="topdate">${esc(date)}</div>
-      <a class="gear" href="#/settings" aria-label="Settings">${icon('gear', 1.8)}</a></div>`;
+    return `<div class="topbar home">
+      <div class="greet"><div class="topdate">${esc(date)}</div><h1 class="greet-ola">${esc(saudacao())}, Carolina</h1></div>
+      <a class="gear" href="#/settings" aria-label="Settings">${icon('gear', 1.6)}</a></div>`;
   }
-  const left = sheet
-    ? `<a class="backlink" href="${backTo}" aria-label="Close session, back to Início">${icon('down', 2.4)}Início</a>`
-    : `<a class="backlink" href="${backTo}">${icon('back', 2.4)}Back</a>`;
-  return `<div class="topbar">${left}</div>`;
+  // The session's bar is its title, on one line: Início closes it, the day
+  // and its focus sit in the middle, the day's mark on the right.
+  if (sheet) {
+    return `<div class="topbar sheetbar">
+      <a class="backlink" href="${backTo}" aria-label="Close session, back to Início">${icon('down', 2.4)}Início</a>
+      <div class="sheetbar-t"><div class="dayhead-name">${esc(day.name)}</div><div class="dayhead-sub">${esc(day.subtitle || '')}</div></div>
+      <span class="daymark">${dayGlyphHTML(day.id)}</span></div>`;
+  }
+  return `<div class="topbar"><a class="backlink" href="${backTo}">${icon('back', 2.4)}Back</a></div>`;
 }
 
 /* ---- ornaments ----
@@ -799,8 +805,9 @@ function dayGlyphHTML(dayId) {
   return '';
 }
 
-// A rose stem: one bud, two leaves. It stands on the Up next card, draws
-// itself in the launch greeting, and signs off Progresso.
+// A rose stem: one bud, two leaves. It stands on the Up next card's floor,
+// draws itself in the launch greeting (then walks to the card), and signs
+// off Progresso.
 function sprigHTML(cls) {
   return `
     <svg class="sprig ${cls || ''}" viewBox="0 0 48 76" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -829,12 +836,18 @@ function bloomSVG(cls) {
 }
 
 /* ---- home ----
-   Up next: one decisive card for the day she's on, the other day as a
-   row, then Progresso. Opens with the greeting, which first plays as its
-   own brief screen at launch and then settles into place. */
+   The date over a quiet greeting; Up next as the one floating card for the
+   day she's on; the other days and Progresso as rows on one panel. At
+   launch the greeting plays once as its own brief screen, then the sprig
+   walks to its place on the card. */
 
-function greetingHTML() {
-  return `<div class="greet"><h1 class="greet-ola">${esc(saudacao())}, Carolina</h1></div>`;
+// The Up next card's floor: one fine line across the card, lifting a little
+// where the sprig stands. Drawn at its own size and anchored right, so the
+// rise stays under the sprig at any width.
+function floorSVG() {
+  return `<svg class="floor-line" viewBox="0 0 700 16" width="700" height="16" aria-hidden="true">
+    <path pathLength="1" d="M0 12 C 250 12 470 12.4 566 11 C 612 10.3 628 6 651 6 C 671 6 688 9 700 11.5"
+      fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 }
 
 function lastRealSessionFor(dayId) {
@@ -995,9 +1008,10 @@ function progressoRowHTML() {
     </a>`;
 }
 
-// Home: the greeting, one decisive Up next card with the sprig standing
-// on its floor, this week as seven dots, then the other days and Progresso
-// as plain rows in one list. Fits one iPhone screen.
+// Home: the date and greeting, Up next as the one floating card (the sprig
+// standing on its floor, Start full width under it), this week as seven
+// dots, then the other days and Progresso as rows on one flat panel. Fits
+// one iPhone screen.
 function viewHome() {
   const next = suggestedDay();
   const st = rhythmStats();
@@ -1007,21 +1021,18 @@ function viewHome() {
       <span class="dr-name">${esc(d.name)}</span>
       <span class="dr-when">${dayStatusHTML(d)}</span>${icon('chev', 2.4)}
     </a>`).join('')}${progressoRowHTML()}</div>`;
-  if (!next) return `${topbar()}${greetingHTML()}${weekStripHTML(st)}${rows([])}`;
+  if (!next) return `${topbar()}${weekStripHTML(st)}${rows([])}`;
   const live = !!(state.active && state.active.dayId === next.id);
   const when = whenLabel(next);
   const others = state.program.days.filter((d) => d.id !== next.id);
   return `
     ${topbar()}
-    ${greetingHTML()}
     <a class="upnext" href="#/day/${next.id}">
       <span class="upnext-k ${live ? 'live' : ''}">${live ? '' : `<span class="upnext-glyph">${dayGlyphHTML(next.id)}</span>`}${live ? 'In progress' : `Up next${when ? ' · ' + esc(when) : ''}`}</span>
       <span class="upnext-name">${esc(next.name)}</span>
       <span class="upnext-sub">${esc(next.subtitle)}</span>
-      <span class="upnext-foot">
-        <span class="upnext-go">${live ? 'Resume' : 'Start'}${icon('chev', 2.6)}</span>
-        ${sprigHTML('upnext-sprig')}
-      </span>
+      <span class="floor">${sprigHTML('upnext-sprig')}${floorSVG()}</span>
+      <span class="upnext-go">${live ? 'Resume' : 'Start'}</span>
     </a>
     ${weekStripHTML(st)}
     ${rows(others)}`;
@@ -1055,9 +1066,8 @@ function weekStripHTML(st) {
 
 let splashTimer = null;
 function showSplash() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const target = $('.greet-ola');
-  if (!target) return;
+  if (reducedMotion()) return;
+  if (!$('#app .greet-ola')) return;
   const old = $('.splash');
   if (old) old.remove();
   const date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -1077,10 +1087,19 @@ function showSplash() {
     if (settled) return;
     settled = true;
     clearTimeout(splashTimer);
-    const words = el.querySelector('.splash-ola');
-    const from = words.getBoundingClientRect();
-    const to = target.getBoundingClientRect();
-    words.style.transform = `translate(${(to.left - from.left).toFixed(1)}px, ${(to.top - from.top).toFixed(1)}px)`;
+    // The sprig walks to its place on the Up next card; the words step
+    // aside and home settles in.
+    const sprig = el.querySelector('.sprig');
+    const to = $('#app .upnext-sprig');
+    sprig.classList.add('drawn');   // a tap mid-drawing finishes the drawing first
+    if (to) {
+      const a = sprig.getBoundingClientRect();
+      const b = to.getBoundingClientRect();
+      sprig.style.transform = `translate(${(b.left - a.left).toFixed(1)}px, ${(b.top - a.top).toFixed(1)}px) scale(${(b.width / a.width).toFixed(4)})`;
+      sprig.style.opacity = (getComputedStyle(to).getPropertyValue('--orn') || '').trim() || '0.42';
+    } else {
+      sprig.style.opacity = '0';
+    }
     el.classList.add('settling');
     document.body.classList.remove('splashing');
     document.body.classList.add('settle-in');
@@ -1226,12 +1245,38 @@ function stepRow(tag, kind, slot, d, value, mode) {
     </div>`;
 }
 
-// One line per exercise: ring · name over target · today's number. Tapping
-// the row opens its drawer (cue, ladder, steppers, note); one at a time.
-function slotCardHTML(day, slot, onMat) {
+// One line per exercise: ring · name over target · today's number, so a
+// whole day reads on one screen. Tapping the row opens its sheet (cue,
+// ladder, weight and reps, note).
+function slotCardHTML(day, slot) {
   const a = slotEntry(day.id, slot);
   const note = a && a.note ? a.note : '';
   const done = !!(a && a.done);
+  const val = slot.track || slot.reps
+    ? `<button class="val" data-action="expand" data-slot="${slot.id}" aria-label="Adjust">${valHTML(day.id, slot)}</button>` : '';
+  return `
+    <div class="slot ${done ? 'done' : ''} ${a && a.sets && !done ? 'live' : ''} ${note.trim() ? 'has-note' : ''}" data-slotcard="${slot.id}">
+      <div class="slot-row">
+        ${ringHTML(slot, a)}
+        <button class="slot-main" data-action="expand" data-slot="${slot.id}" aria-haspopup="dialog">
+          <span class="slot-name">${esc(slot.name)}<i class="note-dot" aria-label="has a note"></i></span>
+          <span class="slot-sub">${subHTML(day.id, slot)}</span>
+        </button>
+        ${val}
+      </div>
+    </div>`;
+}
+
+// The lift's sheet, rising from the bottom under the thumb: the cue in
+// full, who it is paired with, warm-up, the ladder, weight and reps on big
+// keys, the note, and a button that does what the ring does.
+function liftSheetHTML(day, slot) {
+  const a = slotEntry(day.id, slot);
+  const note = a && a.note ? a.note : '';
+  const done = !!(a && a.done);
+  // Pair members that sit together already say so in their card's header.
+  const i = day.slots.indexOf(slot);
+  const onMat = !!slot.pair && [day.slots[i - 1], day.slots[i + 1]].some((s) => s && s.pair === slot.pair);
   const partners = onMat ? [] : pairPartners(day, slot);
   const pairNote = partners.length
     ? `<div class="pair-note">${icon('pair', 2.4)}With ${esc(pairNames(day, slot))} — ${partners.length > 1 ? 'cycle through' : 'alternate sets'}</div>`
@@ -1239,6 +1284,33 @@ function slotCardHTML(day, slot, onMat) {
   const warmup = slot.warmup
     ? `<div class="warmup"><span class="warmup-tag">Warm-up</span> ${esc(slot.warmup)}</div>` : '';
   const menu = slot.menu && slot.menu.length ? rungsHTML(slot, a) : '';
+  const total = setTarget(slot);
+  const n = (a && a.sets) || 0;
+  const head = `
+    <div class="sheet-head">
+      <div class="sheet-title" data-sheet-grab><b>${esc(slot.name)}</b><span>${esc(slot.target || '')}</span></div>
+      <button class="sheet-x" data-action="sheet-close" aria-label="Close">${icon('close', 2.2)}</button>
+    </div>
+    ${slot.cue ? `<p class="sheet-cue">${esc(slot.cue)}</p>` : ''}`;
+  // A finished lift is closed for adjusting, as it always was (its drawer
+  // was hidden). Its sheet says what was banked and offers the one thing
+  // the check does: clear it.
+  if (done) {
+    const parts = [];
+    if (slot.track) {
+      const w = effectiveWeight(day.id, slot);
+      if (!(w === '' || w == null)) parts.push(`${slot.added ? '+' : ''}${w} ${unitOf(slot)}`);
+    }
+    if (slot.reps) {
+      const b = bankedReps(a);
+      const r = b.length ? b.join(', ') : effectiveReps(day.id, slot);
+      if (!(r === '' || r == null)) parts.push(`× ${r}`);
+    }
+    return `${head}
+      ${pairNote}${warmup}
+      ${parts.length ? `<p class="sheet-done">${esc(parts.join(' '))}</p>` : ''}
+      <button class="finishbtn sheet-go" data-action="sheet-log" data-slot="${slot.id}">${total ? 'Clear these sets' : 'Mark not done'}</button>`;
+  }
   let steppers = '';
   if (slot.track || slot.reps) {
     const rows = [];
@@ -1246,27 +1318,27 @@ function slotCardHTML(day, slot, onMat) {
     if (slot.reps) rows.push(stepRow('reps', 'reps', slot, 1, effectiveReps(day.id, slot), 'numeric'));
     steppers = `<div class="chip-edit" data-edit="${slot.id}">${rows.join('')}</div>`;
   }
-  const val = slot.track || slot.reps
-    ? `<button class="val" data-action="expand" data-slot="${slot.id}" aria-label="Adjust">${valHTML(day.id, slot)}</button>` : '';
-  return `
-    <div class="slot ${done ? 'done' : ''} ${a && a.sets && !done ? 'live' : ''} ${note.trim() ? 'has-note' : ''}" data-slotcard="${slot.id}">
-      <div class="slot-row">
-        ${ringHTML(slot, a)}
-        <button class="slot-main" data-action="expand" data-slot="${slot.id}" aria-expanded="false">
-          <span class="slot-name">${esc(slot.name)}<i class="note-dot" aria-label="has a note"></i></span>
-          <span class="slot-sub">${subHTML(day.id, slot)}</span>
-        </button>
-        ${val}
-      </div>
-      <div class="slot-drawer hidden" data-drawer="${slot.id}"><div class="drawer-in">
-        ${slot.cue ? `<div class="slot-cue">${esc(slot.cue)}</div>` : ''}
-        ${pairNote}${warmup}${menu}${steppers}
-        <div class="note-edit" data-noteedit="${slot.id}">
-          <textarea rows="2" data-action="notetext" data-slot="${slot.id}"
-            placeholder="How did it go?">${esc(note)}</textarea>
-        </div>
-      </div></div>
-    </div>`;
+  const go = total ? `Log set ${Math.min(n + 1, total)} of ${total}` : 'Mark done';
+  return `${head}
+    ${pairNote}${warmup}${menu}${steppers}
+    <div class="note-edit" data-noteedit="${slot.id}">
+      <textarea rows="2" data-action="notetext" data-slot="${slot.id}"
+        placeholder="How did it go?">${esc(note)}</textarea>
+    </div>
+    <button class="finishbtn solid sheet-go" data-action="sheet-log" data-slot="${slot.id}">${go}</button>`;
+}
+
+function openLiftSheet(slotId) {
+  const day = findDay(currentDayId());
+  const slot = findSlot(day, slotId);
+  if (!slot) return;
+  const card = () => $(`#app [data-slotcard="${slotId}"]`);
+  openSheet(liftSheetHTML(day, slot), {
+    label: slot.name, cls: 'sheet-lift',
+    onClose: () => { const c = card(); if (c) c.classList.remove('open'); },
+  });
+  const c = card();
+  if (c) c.classList.add('open');
 }
 
 // Slots sharing a pair key are done together, alternating sets — the
@@ -1441,7 +1513,7 @@ function slotsHTML(day) {
           <span class="gh-live">${icon('pair', 2.4)}${word}<span class="gh-rest">${fmtMMSS(pairRestSec(day, g.slots[0]))} rest</span></span>
           <span class="gh-done">${bloomSVG('bloom-mini')}${doneWord}</span>
         </div>
-        ${g.slots.map((s) => slotCardHTML(day, s, true)).join('')}
+        ${g.slots.map((s) => slotCardHTML(day, s)).join('')}
       </div>`;
   }).join('');
 }
@@ -1452,14 +1524,7 @@ function viewDay(dayId) {
   const a = state.active && state.active.dayId === dayId ? state.active : null;
   const allDone = !!a && requiredSlots(day).every((s) => isDone(a, s));
   return `
-    ${topbar('#/', true)}
-    <div class="dayhead">
-      <div class="dayhead-text">
-        <div class="dayhead-name">${esc(day.name)}</div>
-        <div class="dayhead-sub">${esc(day.subtitle)}</div>
-      </div>
-      <span class="daymark">${dayGlyphHTML(day.id)}</span>
-    </div>
+    ${topbar('#/', true, day)}
     <div class="dock">
       ${trailHTML(day)}
       <div id="restdock" class="restdock${restMotion ? ' moving' : ''}">${restDockHTML(day.id)}</div>
@@ -1469,8 +1534,8 @@ function viewDay(dayId) {
     <button class="discardbtn ${a ? '' : 'off'}" data-action="discard" data-day="${day.id}">Discard session</button>`;
 }
 
-// As an exercise finishes, one rose petal lifts off its ring, turns once
-// and fades upward — after the check has written itself.
+// As an exercise finishes, one rose petal lifts off its ring, turns and
+// fades upward: the last beat of one short phrase (about 0.85 s in all).
 function petalLift(ringEl) {
   if (!ringEl || reducedMotion()) return;
   const p = document.createElement('span');
@@ -1478,7 +1543,7 @@ function petalLift(ringEl) {
   p.setAttribute('aria-hidden', 'true');
   p.innerHTML = '<svg viewBox="0 0 12 16"><path d="M6 15.2C2.4 12.6 1.2 7.4 6 .8c4.8 6.6 3.6 11.8 0 14.4z"/></svg>';
   ringEl.appendChild(p);
-  setTimeout(() => p.remove(), 1800);
+  setTimeout(() => p.remove(), 1000);
 }
 
 function viewFinish(dayId) {
@@ -1532,8 +1597,9 @@ function viewFinish(dayId) {
 
 /* ---------- progresso ----------
    Three parts, one job each: roads (the ladders, goal at the far end),
-   next session (only what's ready to move), and since-the-start (where
-   every tracked lift began and where it is now — weight and reps). */
+   next session (only what's ready to move, with the load to put on), and
+   since-the-start (where every tracked lift began and where it is now —
+   weight and reps). A lift's row opens its history in a sheet. */
 
 // Roads: position is the highest rung she's ever picked, so Voo's
 // deliberately easier push-up practice can't walk the road backwards.
@@ -1724,6 +1790,17 @@ function roadHTML(r) {
     <div class="lad hidden" data-roaddetail="${r.key}">${detail}</div>`;
 }
 
+// One pin on the assisted machine: the smallest drop she has made so far,
+// else 10 lb / 5 kg (the same step the Pin Road draws).
+function pinStep() {
+  const r = assistRoad();
+  if (r) {
+    const { vals } = pinNodes(r);
+    if (vals.length > 1) return +(vals[0] - vals[1]).toFixed(2);
+  }
+  return state.settings.unit === 'kg' ? 5 : 10;
+}
+
 // "8–12" out of a target like "4×8–12 · RIR 2–3".
 function repRange(target) {
   const m = /[×x]\s*(\d+)\s*[–-]\s*(\d+)/.exec(String(target || ''));
@@ -1765,7 +1842,14 @@ function nextSessionItems() {
         pill = ready ? (assisted ? 'One pin less' : 'Add weight') : 'Almost';
       }
       if (close) what += ` — ×${hi} moves it`;
-      items.push({ name: s.name, what, pill, ready, slot: s });
+      // The load to put on next time: one step up, or one pin less of help.
+      let next = '';
+      if (ready && s.track && en.weight !== '' && en.weight != null) {
+        const w = +en.weight;
+        const n = assisted ? Math.max(0, +(w - pinStep()).toFixed(2)) : +(w + (s.step || 5)).toFixed(2);
+        next = `${s.added ? '+' : ''}${n}`;
+      }
+      items.push({ name: s.name, what, pill, ready, slot: s, next, assisted });
     }
   }
   return items.sort((x, y) => (y.ready ? 1 : 0) - (x.ready ? 1 : 0));
@@ -1784,10 +1868,15 @@ function sinceRows() {
       const pts = [];
       for (const sess of real) {
         const en = (sess.entries || []).find((e) => e.exerciseId === id && e.weight !== '' && e.weight != null);
-        if (en) pts.push({ w: en.weight, r: en.reps > 0 ? en.reps : null, t: sess.endedAt });
+        if (en) {
+          pts.push({
+            w: en.weight, r: en.reps > 0 ? en.reps : null, t: sess.endedAt,
+            sets: Array.isArray(en.repsBySet) ? en.repsBySet.filter((x) => x > 0) : [], note: (en.note || '').trim(),
+          });
+        }
       }
       if (!pts.length) continue;
-      rows.push({ id, name: s.name, pts, assisted: isAssisted(s), unit: unitOf(s) });
+      rows.push({ id, name: s.name, pts, assisted: isAssisted(s), unit: unitOf(s), slot: s });
     }
   }
   // Push-ups: no load, so reps are the line. Both push-up slots' history
@@ -1798,30 +1887,136 @@ function sinceRows() {
     const pts = [];
     for (const sess of real) {
       const r = Math.max(0, ...(sess.entries || []).filter((e) => PUSHUP_IDS.includes(e.exerciseId) && e.reps > 0).map((e) => e.reps));
-      if (r) pts.push({ w: r, r: null, t: sess.endedAt });
+      if (r) pts.push({ w: r, r: null, t: sess.endedAt, sets: [], note: '' });
     }
-    if (pts.length) rows.push({ id: 'push-ups', name: 'Push-ups', pts, repsOnly: true });
+    if (pts.length) rows.push({ id: 'push-ups', name: 'Push-ups', pts, repsOnly: true, slot: pu });
   }
   return rows;
 }
 
-// One lift's history: weight as the line, reps printed under each point.
-function historySVG(pts) {
-  const view = pts.slice(-10);
-  const W = 320, H = 92, px = 14, top = 12, base = 58;
-  const ws = view.map((p) => p.w);
-  const min = Math.min(...ws), max = Math.max(...ws);
-  const x = (i) => view.length === 1 ? W / 2 : px + (i * (W - 2 * px)) / (view.length - 1);
-  const y = (v) => max === min ? (top + base) / 2 : base - ((v - min) * (base - top)) / (max - min);
-  const line = view.map((p, i) => `${x(i).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ');
-  const dots = view.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="${i === view.length - 1 ? 4 : 2.8}"/>`).join('');
-  const reps = view.map((p, i) => p.r ? `<text x="${x(i).toFixed(1)}" y="${base + 18}">${p.r}</text>` : '').join('');
-  return `<svg class="hist" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <g fill="currentColor">${dots}</g><g class="hist-reps">${reps}</g>
-    <text class="hist-date" x="${px - 4}" y="${H - 2}">${esc(fmtDate(view[0].t))}</text>
-    <text class="hist-date end" x="${W - px + 4}" y="${H - 2}">${esc(fmtDate(view[view.length - 1].t))}</text>
-  </svg>`;
+/* A lift's history, in its sheet. Time runs true along the bottom (a missed
+   week is a gap), months are marked, and every session is a dot. The load
+   is a stair: a working weight holds until the session it changes (for
+   assisted chin-ups the stair climbs as the help comes off). Under it, on
+   the same dates, the lowest set's reps against the rep range: the climb to
+   the top of the range is what earns the next step. One measure per panel.
+   No grid: two numbers at the left give the scale. Drag across it, or tap a
+   session in the list, and the number above reads that day out. */
+const TR_W = 350;
+function trendChartHTML(row) {
+  const slot = row.slot || {};
+  const pts = row.pts;
+  const hasR = !row.repsOnly && pts.some((p) => p.r != null);
+  const padL = 30, padR = 12;
+  const range = repRange(slot.target);
+  const lo = range ? range[0] : null, hi = range ? range[1] : null;
+  const t0 = startOfDay(pts[0].t);
+  const t1 = Math.max(Date.now(), pts[pts.length - 1].t);
+  const X = (t) => padL + ((t - t0) / Math.max(t1 - t0, 86400000)) * (TR_W - padL - padR);
+  const f = (n) => n.toFixed(1);
+
+  const panels = [{ key: 'w', h: 96, step: !row.repsOnly, reps: !!row.repsOnly, flip: !!row.assisted }];
+  if (hasR) panels.push({ key: 'r', h: 44, step: false, reps: true, flip: false });
+  let y = 8;
+  for (const pn of panels) {
+    const vals = pts.filter((p) => p[pn.key] != null).map((p) => +p[pn.key]);
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (pn.reps) { if (lo != null) min = Math.min(min, lo); if (hi != null) max = Math.max(max, hi); }
+    const ticks = min === max ? [min] : [min, max];
+    if (min === max) { min -= 1; max += 1; }
+    pn.y0 = y; pn.ticks = ticks;
+    const up = (v) => (v - min) / (max - min);
+    pn.Y = (v) => pn.y0 + pn.h - 5 - (pn.flip ? 1 - up(v) : up(v)) * (pn.h - 12);
+    y += pn.h + 18;
+  }
+  const bottom = y - 18;
+  const H = bottom + 22;
+
+  // one line along the bottom: the first session's date, then a tick and a name where each month starts
+  let axis = `<line class="tr-base" x1="${padL}" y1="${bottom + 4}" x2="${TR_W - padR}" y2="${bottom + 4}"/>
+    <text class="tr-ax" x="${f(X(t0))}" y="${bottom + 19}">${esc(fmtDate(t0))}</text>`;
+  const d = new Date(t0); d.setDate(1); d.setMonth(d.getMonth() + 1);
+  while (d.getTime() <= t1) {
+    const x = X(d.getTime());
+    axis += `<line class="tr-base" x1="${f(x)}" y1="${bottom + 1}" x2="${f(x)}" y2="${bottom + 7}"/>`;
+    if (x - X(t0) > 46 && TR_W - padR - x > 14) axis += `<text class="tr-ax" x="${f(x + 4)}" y="${bottom + 19}">${esc(d.toLocaleDateString(undefined, { month: 'short' }))}</text>`;
+    d.setMonth(d.getMonth() + 1);
+  }
+
+  let body = '';
+  for (const pn of panels) {
+    const k = pn.key;
+    const ps = pts.filter((p) => p[k] != null);
+    for (const tv of pn.ticks) {
+      body += `<text class="tr-ax" text-anchor="end" x="${padL - 8}" y="${f(pn.Y(tv) + 4)}">${!pn.reps && slot.added ? '+' : ''}${pn.reps ? '×' : ''}${tv}</text>`;
+      if (pn.reps && hi != null && tv === hi) body += `<line class="tr-grid top" x1="${padL}" y1="${f(pn.Y(tv))}" x2="${TR_W - padR}" y2="${f(pn.Y(tv))}"/>`;
+    }
+    let path = `M ${f(X(ps[0].t))} ${f(pn.Y(ps[0][k]))}`;
+    for (let i = 1; i < ps.length; i++) path += pn.step ? ` H ${f(X(ps[i].t))} V ${f(pn.Y(ps[i][k]))}` : ` L ${f(X(ps[i].t))} ${f(pn.Y(ps[i][k]))}`;
+    if (ps.length > 1) body += `<path class="tr-line${k === 'r' ? ' thin' : ''}" d="${path}"/>`;
+    ps.forEach((p, i) => {
+      const last = i === ps.length - 1;
+      body += `<circle class="tr-dot${last ? ' end' : ''}" cx="${f(X(p.t))}" cy="${f(pn.Y(p[k]))}" r="${last ? 4.5 : 2.4}"/>`;
+    });
+    body += `<circle class="tr-focus" data-f="${k}" r="7" visibility="hidden"/>`;
+  }
+  const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const unit = row.unit || state.settings.unit;
+  const data = pts.map((p) => ({
+    x: +f(X(p.t)),
+    w: +f(panels[0].Y(p.w)),
+    r: hasR && p.r != null ? +f(panels[1].Y(p.r)) : null,
+    d: fmtDay(p.t), n: p.note || '',
+    a: row.repsOnly ? `×${p.w}` : `${slot.added ? '+' : ''}${p.w}`,
+    u: row.repsOnly ? '' : `${unit}${row.assisted ? ' help' : ''}`,
+    b: row.repsOnly ? '' : p.sets && p.sets.length ? `× ${p.sets.join(', ')}` : p.r != null ? `× ${p.r}` : '',
+  }));
+  const label = `${row.name}: ${pts.length} sessions from ${fmtDay(pts[0].t)} to ${fmtDay(pts[pts.length - 1].t)}`;
+  return `
+    <svg class="tr-svg" viewBox="0 0 ${TR_W} ${H}" role="img" aria-label="${esc(label)}" data-pts="${esc(JSON.stringify(data))}">
+      ${axis}${body}
+      <line class="tr-x" x1="0" y1="${panels[0].y0}" x2="0" y2="${bottom + 4}" visibility="hidden"/>
+    </svg>`;
+}
+
+// Drag across the chart or tap a session in the list: the number, the
+// hairline and the rings follow. Opens on the newest session.
+function trendBind(root) {
+  const svg = root && root.querySelector('.tr-svg');
+  if (!svg) return;
+  let pts = [];
+  try { pts = JSON.parse(svg.getAttribute('data-pts')) || []; } catch (e) { pts = []; }
+  if (!pts.length) return;
+  const read = root.querySelector('.tr-read');
+  const line = svg.querySelector('.tr-x');
+  const last = pts.length - 1;
+  const show = (i) => {
+    const p = pts[i];
+    // the hairline and rings only while looking at an earlier day; the newest is the resting state
+    line.setAttribute('x1', p.x); line.setAttribute('x2', p.x); line.setAttribute('visibility', i === last ? 'hidden' : 'visible');
+    svg.querySelectorAll('.tr-focus').forEach((c) => {
+      const yv = p[c.getAttribute('data-f')];
+      if (yv == null || i === last) { c.setAttribute('visibility', 'hidden'); return; }
+      c.setAttribute('cx', p.x); c.setAttribute('cy', yv); c.setAttribute('visibility', 'visible');
+    });
+    read.querySelector('.tr-a').textContent = p.a;
+    read.querySelector('.tr-u').textContent = p.u;
+    read.querySelector('.tr-b').textContent = p.b;
+    read.querySelector('.tr-d').textContent = p.d;
+    root.querySelector('.tr-n').textContent = p.n || '';
+    root.querySelectorAll('.tr-row').forEach((r) => r.classList.toggle('on', Number(r.getAttribute('data-i')) === i));
+  };
+  const at = (ev) => {
+    const r = svg.getBoundingClientRect();
+    const x = ((ev.clientX - r.left) / r.width) * TR_W;
+    let best = 0, bd = Infinity;
+    pts.forEach((p, i) => { const dd = Math.abs(p.x - x); if (dd < bd) { bd = dd; best = i; } });
+    show(best);
+  };
+  svg.addEventListener('pointerdown', at);
+  svg.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons || ev.pressure > 0) at(ev); });
+  root.querySelectorAll('.tr-row').forEach((r) => r.addEventListener('click', () => show(Number(r.getAttribute('data-i')))));
+  show(last);
 }
 
 // Friendly names for lists: "Chin-up progression" → "Chin-ups".
@@ -1834,7 +2029,7 @@ function niceName(slot) {
 /* Since-the-start as one shared timeline: each lift's strength (weight and
    reps folded together, so an extra rep counts too) on the same calendar,
    with its gain as a percentage. Assisted chin-ups count help shed instead.
-   Tap a row for its weight-and-reps history. */
+   Tap a row and its weight-and-reps history opens in a sheet. */
 
 // Epley's estimate: weight × (1 + reps/30); weight alone when reps aren't logged.
 function strengthOf(p) { return p.r ? p.w * (1 + p.r / 30) : p.w; }
@@ -1885,15 +2080,14 @@ function strengthTimelineHTML(rows) {
     const g = strengthGain(row);
     const name = row.assisted ? niceName({ name: row.name }) : row.name;
     return `
-      <button class="trow" data-action="mrow" data-m="${esc(row.id)}" aria-expanded="false">
+      <button class="trow" data-action="mrow" data-m="${esc(row.id)}" aria-haspopup="dialog">
         <span class="trow-l"><span class="trow-name">${esc(name)}</span>
           <span class="trow-v"><b>${esc(g.big)}</b><span>${esc(g.small)}</span></span></span>
         <svg class="tspark" viewBox="0 0 ${W} ${H}" aria-hidden="true">
           <g class="ts-guide">${guides}</g>${area}
           <circle cx="${last[0]}" cy="${last[1]}" r="3"/>
         </svg>
-      </button>
-      <div class="tfold hidden" data-mdetail="${esc(row.id)}"><div class="tfold-in"><div class="tcard">${sinceDetailHTML(row)}</div></div></div>`;
+      </button>`;
   };
 
   // Axis: the first day, then each month start that has room for its label.
@@ -1909,34 +2103,88 @@ function strengthTimelineHTML(rows) {
     </div>`;
 }
 
-function sinceDetailHTML(row) {
-  let best = row.pts[0];
-  for (const p of row.pts) {
-    const better = row.assisted ? p.w < best.w : p.w > best.w;
-    if (better || (p.w === best.w && (p.r || 0) > (best.r || 0))) best = p;
+// One line under the number: how far this lift has come, in the page's own
+// terms (strength from weight and reps together; help shed on chin-ups),
+// and what to do next when it is at the top of its range.
+function trendSummaryText(row) {
+  const unit = row.unit || state.settings.unit;
+  const a = row.pts[0], b = row.pts[row.pts.length - 1];
+  const since = `since ${fmtDate(a.t)}`;
+  let line;
+  if (row.pts.length < 2) line = `First logged ${fmtDate(a.t)}`;
+  else if (row.repsOnly) {
+    const d = b.w - a.w;
+    line = d ? `${d > 0 ? '+' : '−'}${Math.abs(d)} reps ${since}` : `Level ${since}`;
+  } else if (row.assisted) {
+    const d = +(a.w - b.w).toFixed(1);
+    line = d > 0 ? `${d} ${unit} less help ${since}` : d < 0 ? `${-d} ${unit} more help ${since}` : `Same help ${since}`;
+  } else {
+    const s0 = strengthOf(a), s1 = strengthOf(b);
+    if (s0 <= 0) line = `+${+(b.w - a.w).toFixed(1)} ${unit} ${since}`;
+    else {
+      const pct = Math.round(((s1 - s0) / s0) * 100);
+      line = pct > 0 ? `${pct}% stronger ${since}` : pct < 0 ? `${-pct}% down ${since}` : `Level ${since}`;
+    }
   }
-  const bestTxt = row.repsOnly
-    ? `Best: ×${best.w} · ${fmtDate(best.t)}`
-    : `${row.assisted ? 'Least help' : 'Best'}: ${best.w} ${row.unit || state.settings.unit}${best.r ? ` ×${best.r}` : ''} · ${fmtDate(best.t)}`;
-  return `${historySVG(row.pts)}
-    <div class="tline">${esc(bestTxt)}${row.pts.some((p) => p.r) ? ' · <span class="dim">reps under each point</span>' : ''}</div>`;
+  const it = nextSessionItems().find((i) => i.ready && (slug(i.slot.name) === row.id || (row.repsOnly && PUSHUP_IDS.includes(slug(i.slot.name)))));
+  if (it) line += it.pill === 'Top of range' ? ' · at the top of its range' : ` · ${it.pill.toLowerCase()} next session`;
+  return line;
 }
 
-// Next session at a glance: one line per action, the lifts it applies to,
-// and the near-misses gathered into a single quiet line.
+// What one session reads as in the list: "85 lb × 6, 6, 5".
+function sessionValueText(p, row) {
+  if (row.repsOnly) return `× ${p.w}`;
+  const slot = row.slot || {};
+  const w = `${slot.added ? '+' : ''}${p.w} ${row.unit || state.settings.unit}`;
+  const r = p.sets && p.sets.length ? `× ${p.sets.join(', ')}` : p.r != null ? `× ${p.r}` : '';
+  return [w, r].filter(Boolean).join(' ');
+}
+
+// A lift's history opens as a sheet over Progresso; the page behind stays
+// where it was. Three things, top to bottom: the number (it follows a
+// finger on the chart), one line on what it means, the chart. Every session
+// is one tap away under "All sessions", closed until asked for.
+function progSheetHTML(row) {
+  const slot = row.slot || {};
+  const name = row.assisted ? niceName({ name: row.name }) : row.name;
+  const scheme = String(slot.target || '').split('·')[0].trim();
+  const pts = row.pts;
+  const rows = pts.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => `
+      <button class="tr-row" data-i="${i}">
+        <span class="tr-row-d">${esc(new Date(p.t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}${p.note ? '<i class="note-dot" aria-label="has a note"></i>' : ''}</span>
+        <span class="tr-row-v">${esc(sessionValueText(p, row))}</span>
+      </button>`).join('');
+  return `
+    <div class="sheet-head">
+      <div class="sheet-title" data-sheet-grab><b>${esc(name)}</b><span>${esc(scheme)}</span></div>
+      <button class="sheet-x" data-action="sheet-close" aria-label="Close">${icon('close', 2.2)}</button>
+    </div>
+    <div class="tcard">
+      <div class="tr-read" aria-live="polite"><b class="tr-a"></b><i class="tr-u"></i><span class="tr-b"></span><span class="tr-d"></span></div>
+      <div class="tnext">${esc(trendSummaryText(row))}</div>
+      <div class="tr-n"></div>
+      ${trendChartHTML(row)}
+      <details class="tr-all"><summary>All ${pts.length} session${pts.length === 1 ? '' : 's'}</summary><div class="tr-list">${rows}</div></details>
+    </div>`;
+}
+
+// Next session leads with what to load: one row per lift that reached the
+// top of its range, built like a session row (the name over a grey line),
+// with the load to put on at the right. Lifts with no load to change keep
+// their pill. The near-misses gather into a single quiet line.
 function nextSessionHTML(items) {
   const ready = items.filter((i) => i.ready);
   const almost = items.filter((i) => !i.ready);
   if (!ready.length && !almost.length) {
     return '<div class="nempty">Nothing due yet — keep building reps.</div>';
   }
-  const byAction = new Map();
-  for (const i of ready) {
-    if (!byAction.has(i.pill)) byAction.set(i.pill, []);
-    byAction.get(i.pill).push(niceName(i.slot));
-  }
-  const rows = [...byAction].map(([pill, names]) => `
-    <div class="nact"><span class="npill">${esc(pill)}</span><span class="nact-names">${esc(names.join(', '))}</span></div>`).join('');
+  const rows = ready.map((i) => `
+    <div class="nrow">
+      <span class="m-l"><span class="mname">${esc(niceName(i.slot))}</span><span class="mnum">${esc(i.what)}${i.next ? ` · ${esc(i.pill.toLowerCase())}` : ''}</span></span>
+      ${i.next
+        ? `<span class="vload" aria-label="Load ${esc(i.next)} ${esc(unitOf(i.slot))}${i.assisted ? ' of help' : ''}"><b>${esc(i.next)}</b><i>${esc(unitOf(i.slot))}${i.assisted ? ' help' : ''}</i></span>`
+        : `<span class="npill">${esc(i.pill)}</span>`}
+    </div>`).join('');
   const near = almost.length
     ? `<div class="nalmost">One rep away: ${esc(almost.map((i) => niceName(i.slot)).join(', '))}</div>` : '';
   return rows + near;
@@ -2145,7 +2393,109 @@ function makeGhost(app, cls) {
   return g;
 }
 
+/* ---- sheets ----
+   One small sheet at a time, rising from the bottom over a dimmed page that
+   stays where it was. Used for a lift's weight and reps, and for a lift's
+   history on Progresso. Close: the ✕, a tap on the dimmed page, a pull down
+   on the handle, Escape, or leaving the page. The curve is the session's own. */
+let sheetEl = null;
+let sheetOnClose = null;
+function openSheet(html, opts) {
+  const o = opts || {};
+  closeSheet(true);
+  document.querySelectorAll('.sheet-root').forEach((n) => n.remove());
+  const el = document.createElement('div');
+  el.className = 'sheet-root' + (o.cls ? ' ' + o.cls : '');
+  el.innerHTML = `<div class="sheet-scrim" data-action="sheet-close"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(o.label || '')}">
+      <div class="sheet-grab" data-sheet-grab><i></i></div>
+      <div class="sheet-body">${html}</div>
+    </div>`;
+  document.body.appendChild(el);
+  sheetEl = el;
+  sheetOnClose = o.onClose || null;
+  el.getBoundingClientRect();
+  el.classList.add('in');
+  sheetDrag(el);
+  sheetFit();
+}
+function closeSheet(now) {
+  const el = sheetEl;
+  if (!el) return;
+  sheetEl = null;
+  const cb = sheetOnClose;
+  sheetOnClose = null;
+  // A typed value is committed first (change fires on blur); the keyboard drops.
+  const f = document.activeElement;
+  if (f && el.contains(f)) f.blur();
+  flushSave();
+  const p = el.querySelector('.sheet');
+  if (p) { p.style.transition = ''; p.style.transform = ''; }
+  el.classList.remove('in');
+  el.classList.add('out');
+  if (now || reducedMotion()) el.remove();
+  else setTimeout(() => el.remove(), 480);
+  if (cb) cb();
+}
+// Pull the handle or the title down to close; let go early and it comes back.
+function sheetDrag(root) {
+  const panel = root.querySelector('.sheet');
+  let y0 = null, dy = 0, t0 = 0;
+  const down = (e) => { y0 = e.clientY; dy = 0; t0 = e.timeStamp; panel.style.transition = 'none'; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} };
+  const move = (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; };
+  const up = (e) => {
+    if (y0 == null) return;
+    const v = dy / Math.max(1, e.timeStamp - t0);
+    y0 = null;
+    panel.style.transition = '';
+    if (dy > 90 || (dy > 24 && v > 0.5)) closeSheet();
+    else panel.style.transform = '';
+  };
+  root.querySelectorAll('[data-sheet-grab]').forEach((g) => {
+    g.addEventListener('pointerdown', down);
+    g.addEventListener('pointermove', move);
+    g.addEventListener('pointerup', up);
+    g.addEventListener('pointercancel', up);
+  });
+}
+// The iPhone keyboard covers the bottom of the screen without moving a
+// fixed sheet; lift the sheet to sit on top of it.
+function sheetFit() {
+  if (!sheetEl || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  const p = sheetEl.querySelector('.sheet');
+  if (!p) return;
+  p.style.bottom = kb > 1 ? kb + 'px' : '';
+  p.style.maxHeight = kb > 1 ? Math.max(220, vv.height - 12) + 'px' : '';
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', sheetFit);
+  window.visualViewport.addEventListener('scroll', sheetFit);
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetEl) closeSheet(); });
+
+// Home stays showing behind the session: a still, dimmed, slightly smaller
+// copy in the band above the sheet's edge. Built from home itself, so it is
+// there on a cold start into a session too.
+function setBackdrop(view, motion) {
+  let b = $('.backdrop');
+  if (view !== 'day') { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div');
+    b.className = 'backdrop';
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = `<div class="backdrop-in"><div class="ghost-page" data-view="home">${viewHome()}</div></div>`;
+    b.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    b.querySelectorAll('a, button').forEach((n) => n.setAttribute('tabindex', '-1'));
+    document.body.appendChild(b);
+  }
+  b.classList.toggle('recede', motion === 'in');
+  if (motion === 'in') setTimeout(() => b.classList.remove('recede'), 700);
+}
+
 function render() {
+  closeSheet(true);
   const hash = location.hash || '#/';
   const parts = hash.replace(/^#\//, '').split('/');
   const view = parts[0] || 'home';
@@ -2154,8 +2504,9 @@ function render() {
   lastView = view;
   lastDepth = depth;
   const appEl = $('#app');
-  const GHOST = { in: 'recede', out: 'drop', push: 'behind', pop: 'away' };
-  if (motion && appEl.innerHTML) makeGhost(appEl, GHOST[motion]);
+  // Home → session needs no ghost: the backdrop is home, receding.
+  const GHOST = { out: 'drop', push: 'behind', pop: 'away' };
+  if (motion && GHOST[motion] && appEl.innerHTML) makeGhost(appEl, GHOST[motion]);
   if ((parts[0] === 'day' || parts[0] === 'finish') && parts[1]) resumeDraft(parts[1]);
   let html = '';
   if (parts[0] === 'day' && parts[1]) html = viewDay(parts[1]);
@@ -2170,6 +2521,7 @@ function render() {
   app.setAttribute('data-view', view);
   document.documentElement.setAttribute('data-view', view);
   app.innerHTML = html;
+  setBackdrop(view === 'day' && parts[1] && html ? 'day' : '', motion);
   window.scrollTo(0, 0);
   const ENTER = { in: 'sheet-in', out: 'emerge', push: 'push-in', pop: 'pop-in' };
   app.classList.remove('sheet-in', 'emerge', 'push-in', 'pop-in');
@@ -2187,6 +2539,8 @@ window.addEventListener('hashchange', render);
 let dockRaf = 0;
 function updateDock() {
   dockRaf = 0;
+  // Past the first couple of pixels the status-bar band frosts over.
+  document.documentElement.classList.toggle('scrolled', window.scrollY > 2);
   const d = $('.dock');
   if (!d) return;
   const pin = parseFloat(getComputedStyle(d).top) || 0;
@@ -2204,17 +2558,8 @@ function currentDayId() {
   return m ? m[1] : null;
 }
 
-function closeDrawers() {
-  document.querySelectorAll('[data-drawer]').forEach((d) => {
-    d.classList.add('hidden');
-    const c = d.closest('.slot');
-    if (c) {
-      c.classList.remove('open');
-      const m = c.querySelector('.slot-main');
-      if (m) m.setAttribute('aria-expanded', 'false');
-    }
-  });
-}
+// The lift's sheet is the one editor; logging a set folds it away.
+function closeDrawers() { closeSheet(); }
 
 function editedSlot() {
   const wrap = $('[data-editing-slot]');
@@ -2236,6 +2581,14 @@ document.addEventListener('click', (ev) => {
   if (action === 'rest-restart') { restStart(rest.tier || 'normal', rest.label); return; }
   if (action === 'rest-cancel') { restCancel(); return; }
   if (action === 'rest-ack') { restAck(); return; }
+
+  if (action === 'sheet-close') { closeSheet(); return; }
+  if (action === 'sheet-log') {
+    // The sheet's button is the row's ring: same tap, same carry-forward.
+    const r = $(`#app .ring[data-slot="${t.getAttribute('data-slot')}"]`);
+    if (r) r.click();
+    return;
+  }
 
   if (action === 'done') {
     const slotId = t.getAttribute('data-slot');
@@ -2342,25 +2695,18 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (action === 'expand') {
-    // One drawer open at a time keeps the list calm. Opening never
-    // touches saved state — only an actual change starts a session.
-    const id = t.getAttribute('data-slot');
-    const box = $(`[data-drawer="${id}"]`);
-    if (!box) return;
-    const opening = box.classList.contains('hidden');
-    closeDrawers();
-    if (opening) {
-      box.classList.remove('hidden');
-      const card = box.closest('.slot');
-      card.classList.add('open');
-      card.querySelector('.slot-main').setAttribute('aria-expanded', 'true');
-    }
+    // One sheet at a time. Opening never touches saved state — only an
+    // actual change starts a session.
+    openLiftSheet(t.getAttribute('data-slot'));
     return;
   }
-  if (action === 'road' || action === 'mrow') {
-    const sel = action === 'road'
-      ? `[data-roaddetail="${t.getAttribute('data-road')}"]` : `[data-mdetail="${t.getAttribute('data-m')}"]`;
-    const box = $(sel);
+  if (action === 'mrow') {
+    const row = sinceRows().find((r) => r.id === t.getAttribute('data-m'));
+    if (row) { openSheet(progSheetHTML(row), { label: row.name, cls: 'sheet-prog' }); trendBind(sheetEl); }
+    return;
+  }
+  if (action === 'road') {
+    const box = $(`[data-roaddetail="${t.getAttribute('data-road')}"]`);
     if (!box) return;
     const open = box.classList.toggle('hidden') === false;
     t.classList.toggle('open', open);

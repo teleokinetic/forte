@@ -22,6 +22,7 @@
   --t-pop: 0.42s;         /* and going back */
 
   /* corners */
+  --r-sheet: 24px;        /* a sheet's top edge: the session, a lift's sheet */
   --r-hero: 26px;         /* the Up next card */
   --r-card: 18px;
   --r-btn: 16px;          /* Start, Finish, the rest buttons */
