@@ -453,7 +453,7 @@ body::before {
 }
 html[data-view="day"]:not(.scrolled) body::before { opacity: 0; }
 
-.trail { display: flex; align-items: center; gap: 10px; margin: 0 2px 9px; }
+.trail { display: flex; align-items: center; gap: 10px; margin: 0 2px 7px; }
 .trail-bar { display: flex; gap: 3px; flex: 1; }
 .trail-pip {
   flex: 1; height: 4px; border-radius: 2px; background: var(--fill-2);
@@ -611,7 +611,7 @@ html[data-view="day"]:not(.scrolled) body::before { opacity: 0; }
    opens its sheet: the cue, weight and reps, the note. */
 
 /* minmax(0,1fr): a number input's intrinsic width must never size the track */
-.slots { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+.slots { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
 .slotgroup {
   background: var(--surface); box-shadow: var(--panel-edge);
   border-radius: var(--r-card);
@@ -622,9 +622,9 @@ html[data-view="day"]:not(.scrolled) body::before { opacity: 0; }
   content: ''; position: absolute; top: 0; left: 54px; right: 0;
   border-top: 0.5px solid var(--sep);
 }
-.slot-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.slot-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; }
 .slot-main {
-  flex: 1; min-width: 0; text-align: left; padding: 8px 0 9px;
+  flex: 1; min-width: 0; text-align: left; padding: 7px 0 8px;
   display: flex; flex-direction: column; gap: 1px;
 }
 .slot-name { font-size: var(--fs-m); font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; text-wrap: balance; }
@@ -645,8 +645,8 @@ html[data-view="day"]:not(.scrolled) body::before { opacity: 0; }
 /* Dupla / trio panel: a tinted header names the deal and its rest. When
    the last member finishes, the header turns into a small bloom. */
 .grouphead {
-  display: flex; align-items: center; min-height: 34px;
-  padding: 8px 14px 7px;
+  display: flex; align-items: center; min-height: 32px;
+  padding: 7px 14px 6px;
   font-size: var(--fs-xs); font-weight: 600; color: var(--rose-ink);
   background: var(--rose-wash); border-radius: var(--r-card) var(--r-card) 0 0;
   transition: background-color 0.3s var(--ease);
