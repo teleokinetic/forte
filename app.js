@@ -11,7 +11,7 @@
 /* ============================== state ============================== */
 
 const STORE_KEY = 'forte-state-v1';
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.0.1';
 
 let state = null;
 
@@ -2494,6 +2494,62 @@ function setBackdrop(view, motion) {
   if (motion === 'in') setTimeout(() => b.classList.remove('recede'), 700);
 }
 
+// Pull the session down to close it, like a lift's sheet. Only from the top
+// of the list (scrolled further, a pull scrolls as it always did). The sheet
+// follows the finger; let go far enough, or with a flick, and it carries on
+// down to Início from right where it is. Let go early and it settles back.
+let sessionPull = 0;
+(function sessionPullDown() {
+  const app = $('#app');
+  let y0 = null, x0 = 0, dy = 0, on = false, last = [];
+  const reset = () => { y0 = null; on = false; dy = 0; last = []; };
+  app.addEventListener('touchstart', (e) => {
+    if (app.getAttribute('data-view') !== 'day' || sheetEl || e.touches.length !== 1 || window.scrollY > 0) { reset(); return; }
+    app.classList.remove('settling');
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = false;
+    last = [{ y: y0, t: e.timeStamp }];
+  }, { passive: true });
+  app.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const t = e.touches[0];
+    const d = t.clientY - y0;
+    if (!on) {
+      // Up, sideways, or the page has scrolled: leave the gesture alone.
+      if (d < 0 || window.scrollY > 0 || Math.abs(t.clientX - x0) > d) { if (Math.abs(d) > 6 || Math.abs(t.clientX - x0) > 6) reset(); return; }
+      // At the top a pull down would only rubber-band; hold it from the start.
+      if (e.cancelable) e.preventDefault();
+      if (d < 8) return;
+      on = true;
+      y0 = t.clientY;
+      app.classList.add('pulling');
+    }
+    if (e.cancelable) e.preventDefault();
+    dy = Math.max(0, t.clientY - y0);
+    app.style.transform = dy ? `translateY(${dy}px)` : '';
+    last.push({ y: t.clientY, t: e.timeStamp });
+    if (last.length > 5) last.shift();
+  }, { passive: false });
+  const end = (e) => {
+    if (y0 == null) return;
+    const wasOn = on, d = dy, a = last[0], b = last[last.length - 1];
+    reset();
+    if (!wasOn) return;
+    app.classList.remove('pulling');
+    const v = a && b && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;
+    if (e.type !== 'touchcancel' && (d > 110 || (d > 30 && v > 0.5))) {
+      // Hand the drop over from here: the ghost starts where the finger left it.
+      sessionPull = d;
+      location.hash = '#/';
+      return;
+    }
+    app.classList.add('settling');
+    app.style.transform = '';
+    setTimeout(() => app.classList.remove('settling'), 400);
+  };
+  app.addEventListener('touchend', end);
+  app.addEventListener('touchcancel', end);
+})();
+
 function render() {
   closeSheet(true);
   const hash = location.hash || '#/';
@@ -2506,7 +2562,12 @@ function render() {
   const appEl = $('#app');
   // Home → session needs no ghost: the backdrop is home, receding.
   const GHOST = { out: 'drop', push: 'behind', pop: 'away' };
-  if (motion && GHOST[motion] && appEl.innerHTML) makeGhost(appEl, GHOST[motion]);
+  const ghost = motion && GHOST[motion] && appEl.innerHTML ? makeGhost(appEl, GHOST[motion]) : null;
+  // A session pulled down drops on from where the finger let go.
+  if (ghost && motion === 'out' && sessionPull) ghost.style.transform = `translateY(${sessionPull}px)`;
+  sessionPull = 0;
+  appEl.classList.remove('pulling', 'settling');
+  appEl.style.transform = '';
   if ((parts[0] === 'day' || parts[0] === 'finish') && parts[1]) resumeDraft(parts[1]);
   let html = '';
   if (parts[0] === 'day' && parts[1]) html = viewDay(parts[1]);

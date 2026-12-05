@@ -403,6 +403,10 @@ body.settle-in #app .floor-line path { stroke-dasharray: 1 2; stroke-dashoffset:
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   box-shadow: var(--float);
 }
+/* Pulled down from the top of the list, the sheet follows the finger; let
+   go early and it settles back on the sheet's own curve. */
+#app[data-view="day"].pulling { transition: none; will-change: transform; }
+#app[data-view="day"].settling { transition: transform var(--t-fold-close) var(--sheet); }
 .backdrop { position: fixed; inset: 0; z-index: 1; background: var(--behind-bg); overflow: hidden; pointer-events: none; }
 .backdrop-in {
   position: absolute; inset: 0; background: var(--bg); overflow: hidden;

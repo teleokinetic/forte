@@ -44,7 +44,9 @@ its floor and Start full width under it. Sheets float too. Words are the system 
 
 A session is a sheet over Home: it rises to just under the status bar and Home stays showing behind it, smaller
 and dimmed. Its bar is one line: *Início* closes it, the day over its focus sits in the middle, the day's mark on
-the right. One line per exercise and no cue on the rows, so a whole day reads on one screen. Tap a row and its
+the right. From the top of its list the whole session can also be pulled down to close (v4.0.1): it follows the
+finger, settles back if let go early, and drops to Início from where it was let go past ~110 px or on a flick
+(not yet in Strength Rebuild — Carolina asked for it in Forte only). One line per exercise and no cue on the rows, so a whole day reads on one screen. Tap a row and its
 sheet rises from the bottom: the cue in full, warm-up, the ladder, weight and reps on big keys, the note, and a
 button that does what the ring does (*Log set 2 of 3*). A finished lift's sheet shows what was banked and
 *Clear these sets*. Finishing a lift is one phrase of about 0.85 s: the arc closes, the fill blooms, the check
