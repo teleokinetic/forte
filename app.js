@@ -3163,7 +3163,11 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnControl) return;
     reloadOnControl = false;
-    if (rest.running) { toast('Update ready — lands on next open'); return; }
+    // Never pull the page out from under her: a running rest, the save
+    // screen (its note isn't stored until Save), or a field being typed in.
+    const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (rest.running || /^#\/finish\//.test(location.hash) || typing) { toast('Update ready — lands on next open'); return; }
+    flushSave();
     location.reload();
   });
 }
