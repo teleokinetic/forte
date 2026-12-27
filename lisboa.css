@@ -1,0 +1,148 @@
+/* Forte — Lisboa: the launch greeting and the skyline on the Up next card.
+   The drawing is in lisboa.js. Curves and times are the shared ones where a
+   thing moves; the colours here belong to the view, not to the app. */
+
+/* ---------- on the card ----------
+   The city stands on the card's floor line, left of the sprig, at the same
+   strength as the other ornaments. */
+.lx-mark { position: absolute; left: 0; bottom: 2.8px; width: 266.6px; height: 73.2px; opacity: var(--orn); }
+.ln { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ln.bk { stroke-width: 1.3; } .ln.br { stroke-width: 1.4; } .ln.br2, .ln.cr { stroke-width: 1.15; }
+.ln.fine { stroke-width: 0.8; opacity: 0.7; }
+.ln-wash { fill: currentColor; fill-opacity: 0.12; }
+
+/* ---------- the four lights ---------- */
+.splash.lx { background: none; padding: 0; display: block; overflow: hidden; transition: none; contain: strict; }
+.lx[data-light="manha"] {
+  --sk1: #B4CCE2; --sk2: #E3DAE4; --sk3: #FDE3D0; --lx-ink: #3B2A27; --lx-dim: #5F4A4C; --lx-ln: #A3415D;
+  --w1: #FFF8F0; --w2: #F9DFD3; --w3: #EDB5AD; --w4: #F8DFAE; --w5: #C8D9E8; --rf: #CF735C; --rl: #E39A83; --fr: #FFFDF8; --wn: #7B6877; --lt: #94808C;
+  --st1: #FFFAF3; --st2: #EBCBB3; --tr: #86997F; --al: #C3B6C8; --pt: #C6525C; --rv1: #F1DCD8; --rv2: #A9C3D6; --gl: #FFF6EA;
+  --sun1: #FFFDF6; --sun2: rgba(255, 250, 238, 0.7); --sung: rgba(255, 244, 226, 0.55);
+  --rd: #A99AA4; --tk: #DDD2D6; --cap: #FFF6EC; --cap2: #DCC5BC; --z0: #FBF4EE; --z1: #4F7FAE; --z2: #86A9CB; --z3: #E3B25E; --bird: #6B4450; --shd: 0.09;
+}
+.lx[data-light="tarde"] {
+  --sk1: #86B7DC; --sk2: #BAD6E8; --sk3: #FBE7CF; --lx-ink: #33232B; --lx-dim: #45353E; --lx-ln: #A3415D;
+  --w1: #FFFAF0; --w2: #FBDCCB; --w3: #EFA79C; --w4: #FBD98F; --w5: #B7D3EA; --rf: #D3664A; --rl: #EC9674; --fr: #FFFEFA; --wn: #6C6078; --lt: #8E7F92;
+  --st1: #FFFBF2; --st2: #EEC79F; --tr: #6F936C; --al: #A8B7BE; --pt: #CC4A4C; --rv1: #CFE3EA; --rv2: #6FA3C6; --gl: #FFFFFF;
+  --sun1: #FFFCEB; --sun2: #FFF0BE; --sung: rgba(255, 238, 190, 0.6);
+  --rd: #A3969F; --tk: #E3D9DB; --cap: #FFF8EC; --cap2: #E0C4AF; --z0: #FCF6EE; --z1: #3D74AC; --z2: #7BA5CF; --z3: #EDB24A; --bird: #5B3B48; --shd: 0.1;
+}
+.lx[data-light="pordosol"] {
+  --sk1: #783A5C; --sk2: #CF6B7E; --sk3: #FFCB97; --lx-ink: #FFF6EE; --lx-dim: #FBE0DA; --lx-ln: #FFF1E2;
+  --w1: #FBDCC6; --w2: #EFB5A2; --w3: #D3808A; --w4: #F3BC86; --w5: #AE8CAE; --rf: #A9473F; --rl: #E08864; --fr: #FCE3D0; --wn: #5D3050; --lt: #FFE3A3;
+  --st1: #FFE4CD; --st2: #DB9F84; --tr: #6A4358; --al: #9C587A; --pt: #8F2C46; --rv1: #FFC299; --rv2: #A65B7E; --gl: #FFF0CF;
+  --sun1: #FFF8E2; --sun2: #FFDF9E; --sung: rgba(255, 214, 140, 0.6);
+  --rd: #5F3854; --tk: #C98F96; --cap: #F6CDB6; --cap2: #A9647A; --z0: #EFC6BC; --z1: #8566A0; --z2: #B78CAC; --z3: #F0A955; --bird: #FFF1E2; --shd: 0.16;
+}
+.lx[data-light="noite"] {
+  --sk1: #150F22; --sk2: #34203F; --sk3: #734059; --lx-ink: #FBEDEA; --lx-dim: #CDB2BC; --lx-ln: #F6C6CB;
+  --w1: #7C6079; --w2: #6A4C68; --w3: #5A3B59; --w4: #75546A; --w5: #4E4468; --rf: #44253B; --rl: #7E4C62; --fr: #8C6E86; --wn: #2B1A31; --lt: #FFD084;
+  --st1: #C79E9C; --st2: #A06E70; --tr: #35263E; --al: #3B2546; --pt: #B45361; --rv1: #6B3E58; --rv2: #2A1B38; --gl: #FFE0AE;
+  --sun1: #FFF3DC; --sun2: #FFE7C2; --sung: rgba(255, 226, 180, 0.22);
+  --rd: #281A30; --tk: #7F5B70; --cap: #7A5A72; --cap2: #3D2742; --z0: #594562; --z1: #2C2A52; --z2: #7B6590; --z3: #C98D55; --bird: transparent; --shd: 0.2;
+}
+
+/* ---------- the view ---------- */
+.lx-l, .lx-sky, .lx-stars { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.lx-l { overflow: visible; }
+.lx-sky { background: linear-gradient(var(--sk1), var(--sk2) 34%, var(--sk3) 57%); }
+.lx-stars { display: none; }
+.lx[data-light="noite"] .lx-stars {
+  display: block; height: 40%; opacity: 0; animation: lx-in 0.9s ease 0.4s forwards;
+  background-image: radial-gradient(circle at 12% 34%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 27% 14%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 44% 24%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 63% 12%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 82% 30%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 91% 9%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 8% 74%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 56% 86%, #fff 0 0.7px, transparent 1.3px), radial-gradient(circle at 73% 80%, #fff 0 0.8px, transparent 1.4px);
+}
+.lx-sun {
+  position: absolute; width: calc(64px * var(--s)); height: calc(64px * var(--s)); margin: calc(-32px * var(--s)) 0 0 calc(-32px * var(--s)); border-radius: 50%;
+  background: radial-gradient(var(--sun1) 0 45%, var(--sun2)); box-shadow: 0 0 calc(70px * var(--s)) calc(26px * var(--s)) var(--sung);
+  animation: lx-sink 2.6s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.lx[data-light="tarde"] .lx-sun { --from: -190px; --to: -128px; }
+.lx[data-light="manha"] .lx-sun { --from: -104px; --to: -76px; scale: 0.62; box-shadow: none; opacity: 0.85; }
+.lx[data-light="noite"] .lx-sun { --from: -112px; --to: -86px; scale: 0.62; background: none; box-shadow: inset calc(-15px * var(--s)) calc(-7px * var(--s)) 0 0 var(--sun1); }
+@keyframes lx-sink { from { transform: translateY(var(--from, -96px)); } to { transform: translateY(var(--to, 0)); } }
+@keyframes lx-in { to { opacity: 1; } }
+
+.w1 { fill: var(--w1); } .w2 { fill: var(--w2); } .w3 { fill: var(--w3); } .w4 { fill: var(--w4); } .w5 { fill: var(--w5); }
+.rf { fill: var(--rf); } .rl { fill: none; stroke: var(--rl); stroke-width: 1; } .sh { fill: #3A1226; fill-opacity: var(--shd); }
+.fr { fill: var(--fr); fill-opacity: 0.8; } .wn { fill: var(--wn); } .wn.lt { fill: var(--lt); } .ir { fill: none; stroke: var(--wn); stroke-width: 0.8; }
+.stone1 { fill: var(--st1); } .stone2 { fill: var(--st2); } .tree { fill: var(--tr); } .hz { fill: var(--sk3); fill-opacity: 0.24; }
+.g1 { stop-color: var(--rv1); } .g2 { stop-color: var(--rv2); } .almada { fill: var(--al); } .cristo { fill: var(--al); }
+.ponte { fill: none; stroke: var(--pt); stroke-width: 1.3; }
+.glint, .lx-birds, .lx-tram, .lx-tram svg { position: absolute; overflow: visible; }
+.glint path { fill: none; stroke: var(--gl); stroke-width: 1.5; stroke-linecap: round; opacity: 0.8; }
+.glint { opacity: 0; animation: lx-gl 1.3s ease-in-out 0.8s 3 alternate both; }
+@keyframes lx-gl { from { transform: scaleX(0.72); opacity: 0; } 40% { opacity: 1; } to { transform: scaleX(1.1); opacity: 0.8; } }
+.b1 { fill: var(--pt); } .b2 { fill: var(--fr); }
+.rua { fill: var(--rd); } .trilho { fill: none; stroke: var(--tk); stroke-width: 1.2; } .fio { fill: none; stroke: var(--wn); stroke-width: 0.8; opacity: 0.8; }
+.cap { fill: var(--cap); } .cap2 { fill: var(--cap2); }
+.z0 { fill: var(--z0); } .z1 { fill: var(--z1); } .z2 { fill: var(--z2); } .z3 { fill: var(--z3); } .z4 { fill: none; stroke: var(--cap2); stroke-width: 0.8; }
+
+.t-yel { fill: #F2BC2E; } .t-cream { fill: #FFF3DA; } .t-dark { fill: #4A2E3A; } .t-line { fill: none; stroke: #C98F16; stroke-width: 1; }
+.t-win { fill: #5E4256; } .t-sign { fill: #3B2530; } .t-no { font: 600 9.5px var(--num); fill: #FFE7A8; text-anchor: middle; } .t-lamp { fill: #FFF7D8; }
+.t-pole { fill: none; stroke: #4A2E3A; stroke-width: 1.4; }
+.lx[data-light="noite"] .t-win, .lx[data-light="pordosol"] .t-win { fill: #FFE3A0; }
+.lx[data-light="noite"] .t-yel { fill: #CF9A2C; } .lx[data-light="noite"] .t-cream { fill: #C9AE9E; }
+
+/* ---------- how it arrives ----------
+   The pen runs left to right; colour follows it; the rooftops come up. */
+.lx-line { color: var(--lx-ln); }
+.lx-line .ln[pathLength] { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: draw 1.15s cubic-bezier(0.45, 0, 0.25, 1) 0.1s forwards; }
+.lx-line .ln.bk { animation-duration: 0.4s; animation-delay: 0.95s; }
+.lx-line .ln.cr { animation-duration: 0.45s; animation-delay: 1s; }
+.lx-line .ln.br { animation-duration: 0.55s; animation-delay: 1.05s; }
+.lx-line .ln.br2, .lx-line .ln.fine { opacity: 0; animation: lx-in 0.4s ease 1.2s forwards; }
+.lx-line .ln.fine { --o: 0.7; animation-name: lx-in7; animation-delay: 1.05s; }
+@keyframes lx-in7 { to { opacity: 0.7; } }
+.lx-line .ln-wash { opacity: 0; }
+.lx-city .fl { opacity: 0; animation: lx-in 0.5s ease calc(0.45s + var(--x) * 0.65s) forwards; }
+.lx-far { opacity: 0; animation: lx-in 0.6s ease 0.55s forwards; }
+.lx-casa { opacity: 0; animation: lx-in 0.5s ease 0.85s forwards; }
+.lx-a, .lx-m, .lx-b, .lx-s, .lx-w { animation: lx-up 1s var(--sheet) both; }
+.lx-w { --d: 170px; animation-delay: 0.1s; } .lx-s { --d: 230px; animation-delay: 0.16s; } .lx-b { --d: 230px; animation-delay: 0.22s; }
+.lx-m { --d: 220px; animation-delay: 0.3s; } .lx-a { --d: 200px; animation-delay: 0.4s; }
+@keyframes lx-up { from { transform: translateY(var(--d)); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+/* the tram runs along its own tilted line, the street's */
+.lx-tram { left: 0; width: 0; height: 0; animation: lx-tram 3.2s cubic-bezier(0.3, 0.5, 0.45, 1) 0.55s both; }
+@keyframes lx-tram {
+  from { transform: rotate(-2.86deg) translateX(calc(-110px * var(--s))); }
+  to { transform: rotate(-2.86deg) translateX(calc(var(--w) * 0.5)); }
+}
+.lx-birds { opacity: 0; animation: lx-in 0.4s ease 0.7s forwards, lx-fly 3.4s linear 0.5s both; }
+@keyframes lx-fly { from { transform: translate(-46px, 26px); } to { transform: translate(60px, -22px); } }
+.bird { animation: lx-flap 0.34s ease-in-out calc(var(--i) * -0.13s) infinite alternate; }
+.bird path { fill: none; stroke: var(--bird); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes lx-flap { from { transform: scaleY(1.35); } to { transform: scaleY(0.2); } }
+
+.lx .splash-words { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-50%); padding: 0 var(--gutter); }
+.lx .splash-ola { color: var(--lx-ink); font-size: 32px; }
+.lx .splash-date { color: var(--lx-dim); font-size: var(--fs-m); }
+
+/* the sprig grows on the ledge, in colour, before it walks to the card */
+.splash.lx .sprig { position: absolute; margin: 0; opacity: 1; color: var(--lx-sp, #FFF6EE); transform-origin: 0 0; transition: color 0.4s ease; }
+.lx[data-light="manha"], .lx[data-light="tarde"] { --lx-sp: #7E2C46; }
+.splash.lx .sprig path { stroke-width: 1.7; animation: draw 0.6s cubic-bezier(0.45, 0, 0.15, 1) forwards, lx-fill 0.35s ease forwards; transition: fill 0.4s ease, fill-opacity 0.4s ease; }
+.splash.lx .sprig path:nth-child(1), .splash.lx .sprig path:nth-child(4) { animation: draw 0.6s cubic-bezier(0.45, 0, 0.15, 1) forwards; }
+.splash.lx .sprig path:nth-child(2), .splash.lx .sprig path:nth-child(3) { fill: #6E9068; }
+.splash.lx .sprig path:nth-child(5) { fill: #D0587A; } .splash.lx .sprig path:nth-child(6) { fill: #F08FA6; }
+.lx[data-light="noite"] .sprig path:nth-child(2), .lx[data-light="noite"] .sprig path:nth-child(3) { fill: #54705A; }
+.splash.lx .sprig path:nth-child(1) { animation-delay: 0.85s; }
+.splash.lx .sprig path:nth-child(2) { animation-delay: 1.05s, 1.4s; }
+.splash.lx .sprig path:nth-child(3) { animation-delay: 1.12s, 1.45s; }
+.splash.lx .sprig path:nth-child(4) { animation-delay: 1.25s; }
+.splash.lx .sprig path:nth-child(5) { animation-delay: 1.2s, 1.55s; }
+.splash.lx .sprig path:nth-child(6) { animation-delay: 1.3s, 1.6s; }
+@keyframes lx-fill { to { fill-opacity: 1; } }
+
+/* ---------- how it leaves ----------
+   app.js moves the layers; here the line turns into the card's own. */
+.splash.lx.settling .sprig { color: var(--rose); }
+.splash.lx.settling .sprig path { animation: none; stroke-dashoffset: 0; fill: currentColor; fill-opacity: 0.2; }
+.splash.lx.settling .sprig path:nth-child(1), .splash.lx.settling .sprig path:nth-child(4) { fill: none; }
+.lx.settling .lx-line { color: var(--rose); transition: color 0.45s ease; }
+.lx.settling .lx-line .ln { animation: none; stroke-dashoffset: 0; opacity: 1; }
+.lx.settling .lx-line .ln.fine { opacity: 0.7; }
+.lx.settling .lx-line .ln-wash { opacity: 1; transition: opacity 0.4s ease 0.15s; }
+.lx.settling .lx-city .fl { animation: none; opacity: 1; }
+/* the card itself holds still while the view folds onto it */
+body.settle-in #app > .upnext { animation: none; }
+body.splashing #app .lx-mark, body.settle-in #app .lx-mark { opacity: 0; }

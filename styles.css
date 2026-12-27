@@ -345,15 +345,14 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 }
 
 /* ---------- greeting splash ----------
-   The sprig draws itself and the words rise; then the sprig walks to its
-   place on the Up next card, the floor draws out under it, and home
-   settles in. About 1.3 s, tap to skip, off under Reduce Motion. */
+   The frame, the words and the sprig drawing itself; the view of Lisbon
+   and how it folds onto the Up next card are in lisboa.css. About 3 s with
+   the fold, tap to skip, off under Reduce Motion. */
 .splash {
   position: fixed; inset: 0; z-index: 60; background: var(--bg);
   display: grid; place-items: center; padding: 0 var(--gutter);
   transition: background-color 0.4s var(--ease) 0.1s;
 }
-.splash-inner { display: flex; flex-direction: column; align-items: center; transform: translateY(-5vh); }
 .splash .sprig {
   width: 58px; height: 92px; opacity: 0.9; margin-bottom: 16px; transform-origin: 0 0;
   transition: transform 0.56s var(--sheet), opacity 0.4s var(--ease);

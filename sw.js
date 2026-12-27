@@ -1,7 +1,7 @@
 /* Forte — offline shell.
    Bump CACHE when shipping changes so clients pick up the new version. */
 
-const CACHE = 'forte-v4.0.2';
+const CACHE = 'forte-v4.1.0';
 // Critical shell is all-or-nothing; fonts and icons are best-effort so one flaky
 // request on gym wifi can't silently sink the whole update.
 const CRITICAL = [
@@ -13,6 +13,8 @@ const CRITICAL = [
   'seed.js',
   'clips.js',
   'clips.css',
+  'lisboa.js',
+  'lisboa.css',
   'manifest.webmanifest',
 ];
 const EXTRAS = [

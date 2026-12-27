@@ -52,8 +52,15 @@ arriving from where the pull had brought it. Scrolled down, a pull still scrolls
 sheet rises from the bottom: the cue in full, warm-up, the ladder, weight and reps on big keys, the note, and a
 button that does what the ring does (*Log set 2 of 3*). A finished lift's sheet shows what was banked and
 *Clear these sets*. Finishing a lift is one phrase of about 0.85 s: the arc closes, the fill blooms, the check
-writes itself, one petal lifts off, the row dims. At launch the greeting plays once as its own screen: the sprig
-draws itself, then walks to its place on the card while Home settles in (off under Reduce Motion).
+writes itself, one petal lifts off, the row dims. At launch the greeting plays once as its own screen (below), off under
+Reduce Motion.
+
+**Lisboa** (v4.1, `lisboa.js` and `lisboa.css`): the launch greeting. One line runs across the screen and draws the city
+as it stands from the miradouro in Graça, looking south-west: the Panteão, São Vicente, the castle, Cristo Rei over the
+river, the bridge. Rooftops come up under it, the 28 goes by, the sprig grows on a tiled ledge. After 2.3 s (or a tap)
+the view folds down onto *Up next*: the same line lands on the card's floor and stays there, and the sprig walks over to
+stand beside it. Four lights by the clock: morning (6 to 10:30), afternoon (to 16:30), sunset (to 20) and night. All of
+it is drawn in code from one set of coordinates, so the card and the greeting can't drift apart; no image files.
 
 Carolina's own, unchanged by v4: the Rosé palette, the Portuguese voice (the greeting, day names, *Início*,
 *Dupla feita*, *Progresso*, *Boa, Carolina!*), the sprig, the day glyphs, the bloom on the save screen, the Pin
