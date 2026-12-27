@@ -345,28 +345,14 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 }
 
 /* ---------- greeting splash ----------
-   The frame, the words and the sprig drawing itself; the view of Lisbon
-   and how it folds onto the Up next card are in lisboa.css. About 3 s with
-   the fold, tap to skip, off under Reduce Motion. */
+   The frame and the words; the view of Lisbon and how it folds onto the
+   Up next card are in lisboa.css. Under 3 s with the fold, tap to skip,
+   off under Reduce Motion. */
 .splash {
   position: fixed; inset: 0; z-index: 60; background: var(--bg);
   display: grid; place-items: center; padding: 0 var(--gutter);
   transition: background-color 0.4s var(--ease) 0.1s;
 }
-.splash .sprig {
-  width: 58px; height: 92px; opacity: 0.9; margin-bottom: 16px; transform-origin: 0 0;
-  transition: transform 0.56s var(--sheet), opacity 0.4s var(--ease);
-}
-.splash .sprig path {
-  stroke-dasharray: 1 2; stroke-dashoffset: 1; fill-opacity: 0;
-  animation: draw 0.55s cubic-bezier(0.45, 0, 0.15, 1) forwards, fillin 0.35s ease 0.75s forwards;
-}
-.splash .sprig path:nth-child(2) { animation-delay: 0.2s, 0.75s; }
-.splash .sprig path:nth-child(3) { animation-delay: 0.26s, 0.8s; }
-.splash .sprig path:nth-child(4) { animation-delay: 0.42s, 0.85s; }
-.splash .sprig path:nth-child(5) { animation-delay: 0.34s, 0.8s; }
-.splash .sprig path:nth-child(6) { animation-delay: 0.46s, 0.88s; }
-.splash .sprig.drawn path { animation: none; stroke-dashoffset: 0; fill-opacity: 0.2; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fillin { to { fill-opacity: 0.2; } }
 .splash-ola {
@@ -379,12 +365,11 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .splash.settling { background-color: transparent; pointer-events: none; }
 .splash.settling .splash-ola, .splash.settling .splash-date { animation: wordsout 0.2s var(--ease) forwards; }
 @keyframes wordsout { from { opacity: 1; } to { opacity: 0; translate: 0 -6px; } }
-body.splashing #app .upnext-sprig, body.settle-in #app .upnext-sprig { opacity: 0; }
+body.splashing #app .upnext-sprig { opacity: 0; }
 body.settle-in #app > * { animation: rise 0.5s var(--ease) both; }
 body.settle-in #app > :nth-child(2) { animation-delay: 0.06s; }
 body.settle-in #app > :nth-child(3) { animation-delay: 0.12s; }
 body.settle-in #app > :nth-child(n+4) { animation-delay: 0.18s; }
-body.settle-in #app .floor-line path { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: draw 0.5s cubic-bezier(0.45, 0, 0.15, 1) 0.06s forwards; }
 
 /* ---------- page head ---------- */
 
@@ -1298,7 +1283,6 @@ html[data-view="day"]:not(.scrolled) body::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .rest-ghost { display: none; }
-  .splash .sprig path { stroke-dashoffset: 0; fill-opacity: 0.2; }
   .ring.on .ring-check { stroke-dashoffset: 0 !important; }
   .petal-lift, .ghost { display: none; }
 }

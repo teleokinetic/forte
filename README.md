@@ -55,12 +55,12 @@ button that does what the ring does (*Log set 2 of 3*). A finished lift's sheet 
 writes itself, one petal lifts off, the row dims. At launch the greeting plays once as its own screen (below), off under
 Reduce Motion.
 
-**Lisboa** (v4.1, `lisboa.js` and `lisboa.css`): the launch greeting. One line runs across the screen and draws the city
-as it stands from the miradouro in Graça, looking south-west: the Panteão, São Vicente, the castle, Cristo Rei over the
-river, the bridge. Rooftops come up under it, the 28 goes by, the sprig grows on a tiled ledge. After 2.3 s (or a tap)
-the view folds down onto *Up next*: the same line lands on the card's floor and stays there, and the sprig walks over to
-stand beside it. Four lights by the clock: morning (6 to 10:30), afternoon (to 16:30), sunset (to 20) and night. All of
-it is drawn in code from one set of coordinates, so the card and the greeting can't drift apart; no image files.
+**Lisboa** (v4.1, `lisboa.js` and `lisboa.css`): the launch greeting. One unbroken line crosses the screen and draws
+the city: the Panteão's dome, the castle on its hill, Cristo Rei, the bridge. The sun goes down behind it and the yellow
+28 climbs the street in front. After 2.1 s (or a tap) the view folds down onto *Up next*, where the same line is the
+card's floor: it runs on along the card, lifts, and the sprig grows there. Four lights by the clock: morning (6 to
+10:30), afternoon (to 16:30), sunset (to 20) and night. One line, one sun, one tram: anything added has to beat leaving
+it out. (The first draft, with every window and tile, is commit 620bef2.)
 
 Carolina's own, unchanged by v4: the Rosé palette, the Portuguese voice (the greeting, day names, *Início*,
 *Dupla feita*, *Progresso*, *Boa, Carolina!*), the sprig, the day glyphs, the bloom on the save screen, the Pin
