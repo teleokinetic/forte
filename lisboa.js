@@ -6,8 +6,10 @@
    The 28 passes along the terrace, as it does. Heights are stretched a little;
    nothing is moved in from another part of town.
 
-   A line draws the skyline, the houses come up under it, and then the line
-   comes down and becomes the floor of the Up next card.
+   A line draws the skyline and is gone once the colour is in. Then the whole
+   poster shrinks into the Up next card and its inks turn to rosé: the same
+   shapes, flat, with the near roofs running down to the ground the sprig
+   stands on. No outlines on the card.
 
    Units: x runs 0–390 across a phone. The river's horizon is 0; the skyline is
    given in heights above it, everything nearer in y, downwards. */
@@ -17,25 +19,30 @@ const LISBOA = (() => {
   const END = 392;
   const up = (list) => list.map(([c, ...a]) => c + a.map((v, i) => n(i % 2 ? -v : v)).join(' ')).join('');
 
-  // One bell tower with its cupola: x0–x1, shoulders at h.
-  const torre = (x0, x1, h, k = 1) => { const m = (x0 + x1) / 2; return [['L', x0, h], ['L', x0 - 1.2, h], ['L', x0 - 1.2, h + 2.5], ['L', x0 + 1, h + 2.5],
-    ['C', x0 + 1, h + 8 * k, m - 2, h + 11 * k, m, h + 12 * k], ['L', m, h + 19 * k], ['L', m, h + 12 * k], ['C', m + 2, h + 11 * k, x1 - 1, h + 8 * k, x1 - 1, h + 2.5], ['L', x1 + 1.2, h + 2.5], ['L', x1 + 1.2, h], ['L', x1, h]]; };
-  const spike = (x, h) => [['L', x - 1, h], ['L', x, h + 8], ['L', x + 1, h]];
+  // One bell tower under its cupola: x0–x1, shoulders at h.
+  const torre = (x0, x1, h, k = 1) => { const m = (x0 + x1) / 2; return [['L', x0, h], ['C', x0, h + 9 * k, m - 1.6, h + 10 * k, m - 1, h + 14 * k], ['L', m, h + 21 * k], ['L', m + 1, h + 14 * k], ['C', m + 1.6, h + 10 * k, x1, h + 9 * k, x1, h]]; };
 
-  const VICENTE = up([['L', 7, 76], ...torre(7, 20, 98), ['L', 20, 88], ['L', 33, 88], ...torre(33, 46, 98), ['L', 46, 84]]);
-  const MOSTEIRO = up([['L', 58, 83], ...spike(66, 82), ...spike(92, 78), ...spike(118, 74), ['L', 124, 73], ['L', 124, 56]]);
-  const COLINA = up([['L', 136, 53], ['C', 135, 61, 141, 63, 144, 60], ['C', 147, 64, 154, 61, 153, 51]]);
-  const PANTEAO = up([['L', 155, 48], ['L', 155, 53], ['C', 155, 66, 162, 73, 169, 75], ['L', 169, 82], ['Q', 172, 87, 172, 93], ['Q', 172, 87, 175, 82], ['L', 175, 75], ['C', 182, 73, 189, 66, 189, 53], ['L', 189, 45]]);
-  const AMARELO = up([['L', 200, 41], ['L', 206, 34], ['L', 206, 31], ['L', 211, 36], ['L', 221, 36], ['L', 224, 40], ['L', 242, 40], ['L', 247, 34], ['L', 253, 34], ['L', 257, 28], ['L', 257, 20], ['L', 264, 23], ['L', 271, 17], ['L', 271, 9], ['L', 277, 11], ['L', 283, 6], ['L', 284, 0]]);
-  const ESTEVAO = up([['L', 306, 0], ['L', 306, 7], ['L', 315, 17], ['L', 329, 17], ['L', 338, 26], ['L', 350, 14], ['L', 350, 33], ...torre(350, 364, 33, 0.85), ['L', 364, 0]]);
+  const VICENTE = up([['L', 7, 74], ...torre(7, 20, 98), ['L', 20, 87], ['L', 33, 87], ...torre(33, 46, 98), ['L', 46, 84]]);
+  const MOSTEIRO = up([['L', 124, 73], ['L', 124, 52]]);
+  const COLINA = up([['C', 126, 65, 151, 67, 155, 48]]);
+  const PANTEAO = up([['L', 155, 53], ['C', 155, 66, 162, 73, 169.5, 75], ['L', 169.5, 82], ['Q', 172, 86, 172, 94], ['Q', 172, 86, 174.5, 82], ['L', 174.5, 75], ['C', 182, 73, 189, 66, 189, 53], ['L', 189, 42]]);
+  const AMARELO = up([['L', 200, 42], ['L', 200, 30], ['L', 207, 40], ['L', 243, 40], ['L', 250, 30], ['L', 250, 19], ['L', 257, 27], ['L', 266, 27], ['L', 273, 19], ['L', 273, 8], ['L', 280.5, 15], ['L', 288, 8], ['L', 288, 0]]);
+  const ESTEVAO = up([['L', 306, 0], ['L', 306, 8], ['L', 328, 26], ['L', 350, 8], ...torre(350, 364, 34, 0.85), ['L', 364, 0]]);
   const CITY = VICENTE + MOSTEIRO + COLINA + PANTEAO + AMARELO + ESTEVAO + `L${END} 0`;
   const START = 'M0-62';
 
-  // The card's window on the drawing, and the same line for the card.
-  const VB = [0, -120, END, 122];
-  const mark = () => `<svg class="lx-mark" viewBox="${VB.join(' ')}" aria-hidden="true"><path class="ln-wash" d="${START}${CITY}V0H0Z"/><path class="ln" d="${START}${CITY}"/></svg>`;
-
   const box = (c, x, y, w, h) => `<path class="${c}" d="M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}Z"/>`;
+  /* On the card: three flat tones of her rose. The sun, the landmarks, and
+     the near roofs in one piece with the ground, which runs to the card's
+     foot behind Start. SOLO is how far that is below the horizon. */
+  const SOLO = 158, VB = [0, -122, END, 122 + SOLO];
+  const TELHADOS = 'V-38L18-52L36-38V-30H44V-36L50-43H84L90-36V-26H98L114-38L130-26V-21H146V-27L152-34H184L190-27V-15H198L211-25L224-15V-10H232V-14L237-19H260L265-14V-4C278-2 288 3 306 4';
+  const mark = () => `<svg class="lx-mark" viewBox="${VB.join(' ')}" aria-hidden="true">
+    <circle class="tom-sol" cx="294" cy="-26" r="56"/><path class="tom-longe" d="${START}${VICENTE}${MOSTEIRO}H155${PANTEAO}${AMARELO}V12H0Z"/><path class="tom-longe" d="M306 12V0${ESTEVAO}V12Z"/>
+    <path class="tom-vao" d="M10.500-87V-95a3 3 0 0 1 6 0V-87ZM36.500-87V-95a3 3 0 0 1 6 0V-87ZM354.200-22V-29a2.800 2.800 0 0 1 5.600 0V-22ZM325-13a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"/>
+    <path class="tom-perto" d="M0 ${SOLO}${TELHADOS}H${END + 2}V${SOLO}Z"/>
+    <path class="tom-luz" d="${[[12.5, -37], [19.5, -37], [60, -32], [70, -32], [112, -24], [162, -23], [171, -23], [209, -13]].map(([x, y]) => `M${x} ${y}h4v6.200h-4Z`).join('')}"/></svg>`;
+
   // Which windows are lit is fixed, so the poster is the same every day.
   let seed = 7; const lit = () => { seed = (seed * 73 + 41) % 1009; return seed % 100 < 36; };
   const janelas = (x, y, w, rows, cols, ww, wh, gap, arch) => { let s = '';
@@ -98,8 +105,8 @@ const LISBOA = (() => {
   // The poster's layers, back to front, sized to this screen.
   function scene(W, H) {
     const s = Math.min(Math.max(W / 390, 0.75), H / 640, 1.5), ox = W / 2 - 195 * s, oy = H * 0.625 - 206 * s;
-    const x0 = -ox / s - 10, x1 = (W - ox) / s + 10, low = (H - oy) / s, chao = 206;   // the terrace
-    const band = (cls, art, a, b) => `<svg class="lx-l ${cls}" style="top:${n(oy - a * s)}px;height:${n((a + b) * s)}px;transform-origin:0 ${n(a * s - oy)}px" viewBox="${n(-ox / s)} ${n(-a)} ${n(W / s)} ${n(a + b)}" preserveAspectRatio="none">${art}</svg>`;
+    const x0 = -ox / s - 10, x1 = Math.max((W - ox) / s + 10, Math.min(W, 560) / 0.62 + 40), low = (H - oy) / s, chao = 206;   // the terrace
+    const band = (cls, art, a, b) => `<svg class="lx-l ${cls}" style="top:${n(oy - a * s)}px;height:${n((a + b) * s)}px;" viewBox="${n(-ox / s)} ${n(-a)} ${n(W / s)} ${n(a + b)}" preserveAspectRatio="none">${art}</svg>`;
     seed = 7;
     // On a wide screen the town simply goes on either side.
     const mais = (tier, dy, dh) => { let o = ''; const cs = ['w1', 'w4', 'w2', 'w3', 'w1', 'w5', 'w7'];
@@ -109,22 +116,23 @@ const LISBOA = (() => {
     const tier = (t) => t.casas.map((c) => casa({ ...c, base: t.base })).join('');
     const roupa = casa({ x: -8, y: 400, w: 1, c: 'none', rows: 0, cols: 0, base: 400, rh: 0, roupa: [16, 58, 13] }).replace(/<path class="(none|rf)"[^>]*>/g, '');
     const grade = (() => { let d = ''; for (let x = Math.floor(x0 / 7) * 7; x < x1; x += 7) d += `M${x} ${chao - 24}V${chao}`; return d; })();
-    const html = `<div class="lx-sky"></div>
+    const html = `<div class="lx-tudo"><div class="lx-sky"></div><div class="lx-cena">
       <div class="lx-sun" style="left:${n(ox + 294 * s)}px;top:${n(oy - 26 * s)}px;--s:${n(s)}"></div>
       ${band('lx-nuvens', `<path d="M206-150h76a9 9 0 0 0 0-18h-14a15 15 0 0 0-29-4a11 11 0 0 0-19 4h-14a9 9 0 0 0 0 18ZM318-112h58a7 7 0 0 0 0-14h-11a12 12 0 0 0-23-3a9 9 0 0 0-15 3h-9a7 7 0 0 0 0 14Z"/>`, 190, 0)}
       ${band('lx-city', `<path class="rio" d="M${n(x0 - 60)} 0H${n(x1 + 700)}V1600H${n(x0 - 60)}Z"/><path class="margem" d="M${n(x0 - 60)} 0V-3H${n(x1 + 400)}V0Z"/>
         <g class="luz">${[[7, 54], [15, 38], [23, 50], [31, 26]].map(([y, w], i) => `<path d="M${294 - w / 2 + (i % 2 ? 5 : -2)} ${y}h${w}"/>`).join('')}</g>
         <g class="fl"><path class="w1" d="${START}${VICENTE}${MOSTEIRO}V0H0Z"/><path class="rd" d="M46-84L58-83L124-73L128-68H46Z"/>${x0 < -12 ? `<path class="w4" d="M${n(x0 - 10)} 0V-36H4V0Z"/>` : ''}
-          <path class="wn" d="M10.500-84V-92a3 3 0 0 1 6 0V-84ZM36.500-84V-92a3 3 0 0 1 6 0V-84Z"/>${janelas(48, -64, 76, 2, 12, 2.4, 4, 9)}${janelas(7, -76, 39, 2, 4, 2.8, 5, 11)}
-          <path class="w4" d="M122 0V-40H192V0Z"/><path class="gr" d="M124-38V-56${COLINA}V-38Z"/><path class="w1" d="M155-38V-53${PANTEAO}V-38Z"/><path class="cu" d="M172-75C182-73 189-66 189-53H172Z"/><path class="fr" d="M153-55H191V-51H153Z"/>${janelas(156, -49, 32, 1, 5, 2.4, 5, 9)}
-          <path class="w5" d="M189 0V-45${AMARELO}V0Z"/><path class="rd" d="M206-31L211-36H221L224-40H242L247-34H253L257-28H206ZM257-20L264-23L271-17V-13H257ZM271-9L277-11L283-6V-3H271Z"/>
-          <path class="w1" d="M306 0${ESTEVAO}V0Z"/><path class="rd" d="M306-7L315-17H329L338-26L325-12V-2H306Z"/><path class="wn" d="M354-20V-27a3 3 0 0 1 6 0V-20ZM335-13a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"/><path class="fr" d="M324-8H352V-5.500H324ZM348-2H366V.5H348Z"/></g><g class="fl baixo">${box('w1', 306, -0.5, 58, 70)}${box('w5', 192, -0.5, 88, 14)}<path class="fr" d="M348-2H366V.5H348Z"/>${janelas(326, 4, 24, 2, 3, 3, 6.5, 14, 1)}${janelas(352, 4, 11, 2, 1, 3.4, 7, 14)}</g>`, 124, 70)}
+          <path class="wn" d="M10.500-86V-94a3 3 0 0 1 6 0V-86ZM36.500-86V-94a3 3 0 0 1 6 0V-86Z"/>${janelas(48, -64, 76, 2, 12, 2.4, 4, 9)}${janelas(7, -76, 39, 2, 4, 2.8, 5, 11)}
+          <path class="w4" d="M122 0V-40H192V0Z"/><path class="gr" d="M124-38V-52${COLINA}V-38Z"/><path class="w1" d="M155-38V-48${PANTEAO}V-38Z"/><path class="cu" d="M172-75C182-73 189-66 189-53H172Z"/><path class="fr" d="M153-55H191V-51H153Z"/>${janelas(156, -49, 32, 1, 5, 2.4, 5, 9)}
+          <path class="w5" d="M189 0V-42${AMARELO}V0Z"/><path class="rd" d="M198-30L207-40H243L252-30ZM248-19L257-27H266L275-19ZM271-8L280.500-15L290-8Z"/>
+          <path class="w1" d="M306 0${ESTEVAO}V0Z"/><path class="rd" d="M302-7L328-29L350-10.500V-6L328-24.500L305-5Z"/><path class="wn" d="M354-22V-29a3 3 0 0 1 6 0V-22ZM325-12a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"/><path class="fr" d="M306-4H350V-1.500H306ZM348-2H366V.5H348Z"/></g><g class="fl baixo">${box('w1', 306, -0.5, 58, 70)}${box('w5', 192, -0.5, 88, 14)}<path class="fr" d="M348-2H366V.5H348Z"/>${janelas(308, 5, 41, 2, 4, 3, 6.5, 14, 1)}${janelas(352, 4, 11, 2, 1, 3.4, 7, 14)}</g>`, 124, 70)}
       ${band('lx-line', `<path class="ln go" pathLength="1" d="${START}${CITY}"/>`, 124, 6)}
       ${band('lx-a', mais(TIER1, -34, 14) + tier(TIER1) + roupa, -TIER1.top + 10, TIER1.base)}
       ${band('lx-b', mais(TIER2, 46, 46) + tier(TIER2), -TIER2.top + 14, TIER2.base)}
-      ${band('lx-c', PERTO(x0, x1, 166) + `<path class="gr" d="M${n(Math.max(x1, 400))} 230H262C252 206 268 190 284 190C284 168 306 158 322 168C330 148 362 146 372 164C384 156 ${n(Math.max(x1, 400))} 160 ${n(Math.max(x1, 400))} 160Z"/>`, -124, chao + 24)}
+      ${band('lx-c', PERTO(x0, x1, 166) + `<path class="gr" d="M${n(x1)} 230H262C252 206 268 190 284 190C284 168 306 158 322 168C330 148 362 146 372 164C384 156 ${n(x1)} 160 ${n(x1)} 160Z"/>`, -124, chao + 24)}
       ${band('lx-d', `<path class="rail" d="${grade}"/><path class="rail top" d="M${n(x0)} ${chao - 24}H${n(x1)}"/><path class="chao" d="M${n(x0)} ${chao}H${n(x1)}V${n(low + 300)}H${n(x0)}Z"/><path class="carril" d="M${n(x0)} ${chao + 9}H${n(x1)}M${n(x0)} ${chao + 15}H${n(x1)}"/>`, -chao + 27, low + 40)}
-      <div class="lx-tram" style="top:${n(oy + (chao + 12) * s)}px;--w:${n(W)}px;--s:${n(s)}"><svg viewBox="0 -72 100 73" style="width:${n(140 * s)}px;height:${n(102.2 * s)}px;top:${n(-100.8 * s)}px">${TRAM}</svg></div>`;
+      <div class="lx-tram" style="top:${n(oy + (chao + 12) * s)}px;--w:${n(W)}px;--s:${n(s)}"><svg viewBox="0 -72 100 73" style="width:${n(140 * s)}px;height:${n(102.2 * s)}px;top:${n(-100.8 * s)}px">${TRAM}</svg></div>
+      </div></div>`;
     const wy = oy + (chao + 16) * s;
     return { html, s, ox, oy, words: { top: wy, h: H - wy, left: Math.max(24, ox + 24 * s) }, sprig: { x: ox + 312 * s, y: oy + (chao + 1) * s, h: 104 * s } };
   }

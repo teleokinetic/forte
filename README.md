@@ -39,7 +39,7 @@ which also keeps her tabs in the *Gym Log* Google Sheet. Restore from Drive on a
 **Look** (v4, Dec 2026 — the Strength Rebuild redesign, recreated in Forte's own code): Morning Rosé (light) and
 Evening (dark), one deep rose. Blocks of rows sit on flat panels (no shadow in Rosé, a hairline edge in the
 evening), and one thing per screen floats on a soft, warm shadow: *Up next* on Home, with the sprig standing on
-its floor and Start full width under it. Sheets float too. Words are the system font in five sizes (13, 15, 17,
+its ground and Start full width under it. Sheets float too. Words are the system font in five sizes (13, 15, 17,
 28, 44 px) and two weights with one grey for second lines; Barlow Condensed (`fonts/`) is for numbers only.
 
 A session is a sheet over Home: it rises to just under the status bar and Home stays showing behind it, smaller
@@ -59,8 +59,10 @@ Reduce Motion.
 Miradouro das Portas do Sol, looking east. Left to right as they stand: São Vicente de Fora and the long monastery, the
 Panteão's dome, the roofs stepping down to the Tagus, Santo Estêvão; the 28 passes along the terrace. Drawn from photos
 of the spot, heights stretched a little. Nothing you can't see from that railing goes in (no castle, no bridge). A line
-draws the skyline, the houses come up under it, and after 2.3 s (or a tap) the poster folds down onto *Up next*: the line
-becomes the card's floor and the sprig walks from the railing to its place beside it. Four lights by the clock: morning
+draws the skyline and lifts once the colour is in, and the houses come up under it. After 2.3 s (or a tap) the whole
+poster shrinks into *Up next* and its inks turn to rosé: the card keeps the same shapes as three flat tones of her rose
+(sun, landmarks, near roofs and ground), no outlines, behind the words and Start. The sprig walks from the railing to
+the rise in that ground. Four lights by the clock: morning
 (6 to 10:30, the sun coming up over the river), afternoon (to 16:30), evening (to 20) and night; the view faces east, so
 evening has the moon, not a sunset. Earlier drafts: 620bef2 (every landmark), 97ea146 (one line, one sun, one tram).
 

@@ -3,15 +3,18 @@
    one line, no gradients inside a shape. Each light is a change of inks. */
 
 /* ---------- on the card ----------
-   The line is the card's floor: it comes in from the left as Alfama, steps
-   down to the river, and runs on under the sprig. Both halves sit in one
-   group, at one strength. */
-.floor-draw { position: absolute; inset: 0; opacity: var(--orn); }
-.floor-draw .floor-line { opacity: 1; }
-.floor-rest { position: absolute; left: 235.2px; right: 0; bottom: 0; height: 16px; overflow: hidden; }
-.lx-mark { position: absolute; left: 0; bottom: 2.8px; width: 235.2px; height: 73.2px; overflow: visible; }
+   The poster again, in three flat tones of her rose over the card's own
+   colour, lying behind the words and Start. The town is held to the left
+   edge and the ground under the sprig to the right one; they are the same
+   tone, so the card can be any width. */
+.upnext { --orn: 0.6; --tom-sol: color-mix(in srgb, var(--rose) 32%, var(--surface)); --tom-longe: color-mix(in srgb, var(--rose) 13%, var(--surface)); --tom-perto: color-mix(in srgb, var(--rose) 23%, var(--surface)); }
+.upnext > * { position: relative; }
+.upnext > .land { position: absolute; inset: 0; }
+.lx-mark { position: absolute; left: 0; bottom: 0; width: 243px; height: 173.600px; }
+.solo { position: absolute; left: 172px; right: 0; bottom: 0; height: 110px; overflow: hidden; color: var(--tom-perto); }
+.solo svg { position: absolute; right: 0; bottom: 0; }
+.tom-sol { fill: var(--tom-sol); } .tom-longe { fill: var(--tom-longe); } .tom-perto { fill: var(--tom-perto); } .tom-vao, .tom-luz { fill: var(--surface); }
 .ln { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.ln-wash { fill: currentColor; fill-opacity: 0.12; }
 
 /* ---------- the four lights ----------
    sky (2), sun or moon, river, far bank; walls 1–7; roofs lit and in shade;
@@ -39,8 +42,8 @@
 }
 
 /* ---------- the poster ---------- */
-.lx-l, .lx-sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.lx-l { overflow: visible; }
+.lx-l, .lx-sky, .lx-cena, .lx-tudo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.lx-l { overflow: visible; } .lx-cena { transform-origin: 0 0; }
 .lx-sky { background: linear-gradient(var(--sk1), var(--sk2) 40%); }
 .lx-sun {
   position: absolute; width: calc(112px * var(--s)); height: calc(112px * var(--s)); margin: calc(-56px * var(--s)) 0 0 calc(-56px * var(--s));
@@ -74,6 +77,8 @@
    The line first; colour fills in behind it; the hill comes up; the 28 goes by. */
 .lx-line { color: var(--ln); }
 .lx-line .go { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: draw 1.15s cubic-bezier(0.45, 0, 0.3, 1) 0.1s forwards; }
+.lx-line { animation: lx-out 0.45s ease 1.2s forwards; }   /* the pen lifts: the poster has no outlines */
+@keyframes lx-out { to { opacity: 0; } }
 .lx-city .fl, .lx-city .luz { opacity: 0; animation: lx-in 0.5s ease 0.75s forwards; }
 @keyframes lx-in { to { opacity: 1; } }
 .lx-a, .lx-b, .lx-c, .lx-d { animation: lx-up 0.95s var(--sheet) both; }
@@ -91,18 +96,12 @@
 @keyframes lx-fill { to { fill-opacity: 1; } }
 
 /* ---------- how it leaves ----------
-   app.js moves the layers; here the line and the sprig turn into the card's own. */
-.lx.settling .lx-line { color: var(--rose); transition: color 0.45s ease; }
-.lx.settling .lx-line .ln { animation: none; stroke-dashoffset: 0; }
-.lx.settling .lx-city .fl { animation: none; opacity: 1; }
-.lx.settling .lx-city .luz { animation: none; opacity: 0; }
-.lx.settling .lx-city .baixo { opacity: 0; transition: opacity 0.14s ease; }   /* what stands below the waterline */
+   app.js shrinks the poster into the card in one piece, then dissolves it, also in
+   one piece, off the card's own rosé copy: shape on shape, so only the inks change. */
+.lx.settling .lx-line { display: none; }
+.lx.settling .lx-city .fl, .lx.settling .lx-city .luz { animation: none; opacity: 1; }
 .splash.lx.settling .sprig { color: var(--rose); transition: color 0.4s ease; }
 .splash.lx.settling .sprig path { animation: none; stroke-dashoffset: 0; fill: currentColor; fill-opacity: 0.2; transition: fill 0.4s ease, fill-opacity 0.4s ease; }
 .splash.lx.settling .sprig path:nth-child(1), .splash.lx.settling .sprig path:nth-child(4) { fill: none; }
-body.splashing #app .floor-draw, body.settle-in #app .lx-mark { opacity: 0; }
-/* where the town meets the river the line runs on, along the floor to the sprig */
-body.settle-in #app .floor-rest { animation: lx-run 0.5s cubic-bezier(0.45, 0, 0.15, 1) 0.24s both; }
-@keyframes lx-run { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 /* the card itself holds still while the poster folds onto it */
 body.settle-in #app > .upnext { animation: none; }

@@ -805,7 +805,7 @@ function dayGlyphHTML(dayId) {
   return '';
 }
 
-// A rose stem: one bud, two leaves. It stands on the Up next card's floor,
+// A rose stem: one bud, two leaves. It stands on the Up next card's ground,
 // grows at the railing in the launch greeting (then walks to the card), and
 // signs off Progresso.
 function sprigHTML(cls) {
@@ -841,13 +841,12 @@ function bloomSVG(cls) {
    launch the greeting plays once as its own brief screen, then folds down
    into the card. */
 
-// The Up next card's floor, where Lisbon's line leaves off (lisboa.js): it
-// runs on level and lifts a little where the sprig stands. Anchored right,
-// so the rise stays under the sprig at any width.
-function floorSVG() {
-  return `<svg class="floor-line" viewBox="0 0 700 16" width="700" height="16" aria-hidden="true">
-    <path pathLength="1" d="M0 12 H 590 C 620 12 630 6 651 6 C 671 6 688 9 700 11.5"
-      fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+// The ground at the foot of the Up next card, where Lisbon's roofs leave off
+// (lisboa.js): it runs on level and lifts a little where the sprig stands.
+// Anchored right, so the rise stays under the sprig at any width.
+function soloSVG() {
+  return `<svg viewBox="0 0 700 110" width="700" height="110" aria-hidden="true">
+    <path fill="currentColor" d="M0 12H590C620 12 630 6 651 6C671 6 688 9 700 11.500V110H0Z"/></svg>`;
 }
 
 function lastRealSessionFor(dayId) {
@@ -1009,7 +1008,7 @@ function progressoRowHTML() {
 }
 
 // Home: the date and greeting, Up next as the one floating card (the sprig
-// standing on its floor, Start full width under it), this week as seven
+// standing on its ground, Start full width under it), this week as seven
 // dots, then the other days and Progresso as rows on one flat panel. Fits
 // one iPhone screen.
 function viewHome() {
@@ -1028,10 +1027,11 @@ function viewHome() {
   return `
     ${topbar()}
     <a class="upnext" href="#/day/${next.id}">
+      <span class="land">${LISBOA.mark()}<span class="solo">${soloSVG()}</span></span>
       <span class="upnext-k ${live ? 'live' : ''}">${live ? '' : `<span class="upnext-glyph">${dayGlyphHTML(next.id)}</span>`}${live ? 'In progress' : `Up next${when ? ' · ' + esc(when) : ''}`}</span>
       <span class="upnext-name">${esc(next.name)}</span>
       <span class="upnext-sub">${esc(next.subtitle)}</span>
-      <span class="floor"><span class="floor-draw">${LISBOA.mark()}<span class="floor-rest">${floorSVG()}</span></span>${sprigHTML('upnext-sprig')}</span>
+      <span class="floor">${sprigHTML('upnext-sprig')}</span>
       <span class="upnext-go">${live ? 'Resume' : 'Start'}</span>
     </a>
     ${weekStripHTML(st)}
@@ -1061,9 +1061,9 @@ function weekStripHTML(st) {
 
 /* ---- greeting splash ----
    At launch the greeting gets the whole screen for a moment, as a poster of
-   Alfama from Portas do Sol (lisboa.js). Then it folds down into the Up next
-   card: the skyline becomes the card's floor and the sprig walks from the
-   railing to its place there. Tap to skip. */
+   Alfama from Portas do Sol (lisboa.js). Then the whole poster
+   shrinks into the Up next card and its inks turn to rosé, and the sprig walks
+   from the railing to its place there. Tap to skip. */
 
 let splashTimer = null;
 function showSplash(as) {
@@ -1103,19 +1103,16 @@ function showSplash(as) {
     // Measure home at rest, before it starts settling in.
     const c = $('#app .upnext').getBoundingClientRect(), m = mark.getBoundingClientRect(), a = sprig.getBoundingClientRect(), b = to.getBoundingClientRect();
     const css = getComputedStyle(document.documentElement);
-    const orn = parseFloat(css.getPropertyValue('--orn')) || 0.42, curve = css.getPropertyValue('--sheet').trim() || 'ease-out';
+    const orn = parseFloat(getComputedStyle(to).getPropertyValue('--orn')) || 0.42, curve = css.getPropertyValue('--sheet').trim() || 'ease-out';
     const T = 760, u = m.width / LISBOA.VB[2], k = u / view.s;
     const land = `translate(${(m.left - LISBOA.VB[0] * u - view.ox * k).toFixed(2)}px, ${(m.top - LISBOA.VB[1] * u - view.oy * k).toFixed(2)}px) scale(${k.toFixed(4)})`;
     const go = (s, from, to, o) => { const n = s ? el.querySelector(s) : el; return n.animate([from, to], Object.assign({ duration: T, easing: curve, fill: 'both' }, o)); };
-    // The skyline goes down to the card in one piece; its colour stays behind.
-    ['.lx-line', '.lx-city'].forEach((s) => go(s, { transform: 'none' }, { transform: land }));
-    go('.lx-line', { opacity: 1 }, { opacity: orn }, { easing: 'ease-in-out' });
-    go('.lx-city', { opacity: 1 }, { opacity: 0 }, { duration: 400, delay: 140, easing: 'ease' });
-    go('.lx-sky', { opacity: 1 }, { opacity: 0 }, { duration: 450, delay: 160, easing: 'ease' });
-    ['.lx-sun', '.lx-nuvens'].forEach((s) => go(s, { opacity: 1 }, { opacity: 0 }, { duration: 220, easing: 'ease' }));
-    // The houses, the terrace and the tram on it drop away underneath, near ones first.
-    [['.lx-a', 0.4], ['.lx-b', 0.48], ['.lx-c', 0.54], ['.lx-d', 0.58]].forEach(([s, f]) => go(s, { transform: getComputedStyle(el.querySelector(s)).transform }, { transform: `translateY(${Math.round(H * f)}px)` }, { duration: 430, easing: 'ease-in' }));
-    go('.lx-tram', { translate: '0 0' }, { translate: `0 ${Math.round(H * 0.58)}px` }, { duration: 430, easing: 'ease-in' });
+    // The poster goes down into the card in one piece, and dissolves in one
+    // piece off the card's own rosé copy of it: only the inks change.
+    go('.lx-cena', { transform: 'none' }, { transform: land });
+    const sun = getComputedStyle(el.querySelector('.lx-sun'));   // the moon comes down to where the card keeps its disc
+    go('.lx-sun', { transform: sun.transform, scale: sun.scale === 'none' ? '1' : sun.scale }, { transform: 'none', scale: '1' });
+    go('.lx-tudo', { opacity: 1 }, { opacity: 0 }, { duration: 340, delay: 230, easing: 'ease-in-out' });
     go('', { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: `inset(${c.top}px ${W - c.right}px ${H - c.bottom}px ${c.left}px round 26px)` });
     go('.sprig', { transform: 'none', opacity: 1 }, { transform: `translate(${(b.left - a.left).toFixed(1)}px, ${(b.top - a.top).toFixed(1)}px) scale(${(b.width / a.width).toFixed(4)})`, opacity: orn });
     document.body.classList.add('settle-in');

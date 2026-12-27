@@ -134,7 +134,7 @@
   --fs-l: 28px;       /* page titles */
   --fs-xl: 44px;      /* the day on home */
 
-  --orn: 0.42;        /* ornament strength: the sprig, the floor line */
+  --orn: 0.42;        /* ornament strength: the sprig */
   /* where the session's top edge sits: just under the status bar */
   --sheet-top: calc(max(env(safe-area-inset-top, 0px), 14px) + 8px);
 }
@@ -258,7 +258,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 
 /* ---------- home ----------
    The date over a quiet greeting; Up next as the one floating card, with
-   the sprig standing on its floor and Start full width under it; this week
+   the sprig standing on its ground and Start full width under it; this week
    as seven dots; then the other days and Progresso as rows on one flat
    panel. Fits one iPhone screen. */
 
@@ -292,10 +292,9 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 }
 .upnext-name { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.036em; line-height: 1.05; margin-top: 6px; }
 .upnext-sub { color: var(--dim); font-size: var(--fs-m); margin-top: 3px; }
-/* The card's floor: one fine line across the card, lifting a little where
-   the sprig stands. Start sits under it, full width. */
+/* The ground across the foot of the card lifts a little where the sprig
+   stands (the land behind it is in lisboa.css). Start lies on it, full width. */
 .floor { position: relative; display: block; height: 16px; margin: 70px -20px 0; color: var(--rose); }
-.floor-line { position: absolute; right: 0; bottom: 0; opacity: var(--orn); }
 .sprig.upnext-sprig { position: absolute; right: 20px; bottom: 7px; width: 58px; height: 92px; }
 .upnext-go {
   height: 56px; border-radius: var(--r-btn); margin-top: 18px;
