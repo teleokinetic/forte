@@ -1,80 +1,108 @@
 /* Forte — Lisboa: the launch greeting and the line on the Up next card.
-   The drawing is in lisboa.js. Each light is a handful of flat colours; the
-   tram is the only yellow, and it is the same yellow all day. */
+   The drawing is in lisboa.js. It is a poster: flat inks, no outlines but the
+   one line, no gradients inside a shape. Each light is a change of inks. */
 
 /* ---------- on the card ----------
-   The line is the card's floor: it comes in from the left as Lisbon and
-   runs on under the sprig. Both halves sit in one group, at one strength. */
+   The line is the card's floor: it comes in from the left as Alfama, steps
+   down to the river, and runs on under the sprig. Both halves sit in one
+   group, at one strength. */
 .floor-draw { position: absolute; inset: 0; opacity: var(--orn); }
 .floor-draw .floor-line { opacity: 1; }
 .floor-rest { position: absolute; left: 235.2px; right: 0; bottom: 0; height: 16px; overflow: hidden; }
-.lx-mark { position: absolute; left: 0; bottom: 2.8px; width: 235.2px; height: 68.4px; overflow: visible; }
-.ln { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
-.ln.fine { stroke-width: 1.5; }
+.lx-mark { position: absolute; left: 0; bottom: 2.8px; width: 235.2px; height: 73.2px; overflow: visible; }
+.ln { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ln-wash { fill: currentColor; fill-opacity: 0.12; }
 
-/* ---------- the four lights ---------- */
+/* ---------- the four lights ----------
+   sky (2), sun or moon, river, far bank; walls 1–7; roofs lit and in shade;
+   window, lit window; trees; the terrace; words. */
 .splash.lx { background: none; padding: 0; display: block; overflow: hidden; transition: none; contain: strict; }
-.lx[data-light="manha"] { --sk1: #F3DCD6; --sk2: #FCEFE3; --sun: #FFFFFF; --riv: #EBCFCB; --city: #FFF8F2; --ln: #A3415D; --hill: #B44E6B; --ink: #3B2A27; --ink2: #6E514C; }
-.lx[data-light="tarde"] { --sk1: #A9CFE6; --sk2: #E4EEEC; --sun: #FFF6D8; --riv: #8DBBD6; --city: #FFFAF3; --ln: #A3415D; --hill: #B44E6B; --ink: #33232B; --ink2: #47353F; }
-.lx[data-light="pordosol"] { --sk1: #B44E6B; --sk2: #F6A98C; --sun: #FFE3AE; --riv: #CB6A7B; --city: #8E3458; --ln: #571D3F; --hill: #552246; --ink: #FFF6F0; --ink2: #FFE3DA; }
-.lx[data-light="noite"] { --sk1: #1D1220; --sk2: #4A2740; --sun: #FBE6D0; --riv: #38203A; --city: #6A3654; --ln: #F3C0C9; --hill: #1B1020; --ink: #FBEDEA; --ink2: #D3B4BD; }
+.lx[data-light="manha"] {
+  --sk1: #F7B596; --sk2: #FDE2BE; --sun: #E4482F; --rv: #5D9AA3; --mg: #C98F86; --ln: #4A1E3C;
+  --w1: #FFF3E0; --w2: #FBDFAF; --w3: #F3B9A6; --w4: #F6D9C6; --w5: #F2B544; --w6: #E67F83; --w7: #A8CBD3;
+  --rf: #D9573A; --rd: #A93A33; --rl: #EC8A68; --fr: #FFFAF0; --wn: #4A2A44; --lt: #4A2A44; --gr: #2F5B4F; --cu: #EFD3BC; --sh: 0.13; --ch: #3E1933; --ca: #7E4A66; --w: #FFF3E0; --wd: #F5B9A2;
+}
+.lx[data-light="tarde"] {
+  --sk1: #4FA7CC; --sk2: #BFE3E1; --sun: transparent; --rv: #1F7396; --mg: #7FAFC0; --ln: #3E1933;
+  --w1: #FFF9EC; --w2: #FCE5B4; --w3: #F6C3B4; --w4: #F9E4D4; --w5: #F5BC3F; --w6: #EB868B; --w7: #A9D5E6;
+  --rf: #E0603C; --rd: #B4412F; --rl: #F29A72; --fr: #FFFFFF; --wn: #3F3350; --lt: #3F3350; --gr: #2C6B50; --cu: #E6DDCF; --sh: 0.13; --rail: #3E1933; --ch: #A33F5B; --ca: #CE8092; --w: #FFF6EA; --wd: #FBD3CB;
+}
+.lx[data-light="pordosol"] {
+  --sk1: #7E3F78; --sk2: #F79C80; --sun: #FFF0D6; --rv: #6B4C8C; --mg: #A8637F; --ln: #3A1534;
+  --w1: #FFE1BE; --w2: #FBC98C; --w3: #EE9F8C; --w4: #F7C6A0; --w5: #EFA23C; --w6: #D9647A; --w7: #A48EB4;
+  --rf: #C5442F; --rd: #8E2D3A; --rl: #E57A55; --fr: #FFEBD0; --wn: #4B1F45; --lt: #FFF0A8; --gr: #35304F; --cu: #EDB796; --sh: 0.18; --ch: #35123A; --ca: #7B4175; --w: #FFE9D0; --wd: #F3A894;
+}
+.lx[data-light="noite"] {
+  --sk1: #14122E; --sk2: #41295F; --sun: #FBE9C8; --rv: #28285A; --mg: #3B2F5C; --ln: #F3C0C9;
+  --w1: #8A7396; --w2: #7F6484; --w3: #744F74; --w4: #7B6289; --w5: #8E6550; --w6: #7E3F66; --w7: #50588A;
+  --rf: #6A2B4B; --rd: #4A1E3F; --rl: #8C4562; --fr: #A58BAA; --wn: #2A1A3C; --lt: #FFCB69; --gr: #1C2A3A; --cu: #6D5880; --sh: 0.22; --ch: #120D22; --ca: #4A3560; --w: #FCEBDD; --wd: #C9A2B8;
+}
 
-/* ---------- the view ---------- */
+/* ---------- the poster ---------- */
 .lx-l, .lx-sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .lx-l { overflow: visible; }
-.lx-sky { background: linear-gradient(var(--sk1), var(--sk2) 55%); }
+.lx-sky { background: linear-gradient(var(--sk1), var(--sk2) 40%); }
 .lx-sun {
-  position: absolute; width: calc(104px * var(--s)); height: calc(104px * var(--s)); margin: calc(-52px * var(--s)) 0 0 calc(-52px * var(--s));
-  border-radius: 50%; background: var(--sun); animation: lx-sink 2.2s cubic-bezier(0.25, 0.1, 0.2, 1) both;
+  position: absolute; width: calc(112px * var(--s)); height: calc(112px * var(--s)); margin: calc(-56px * var(--s)) 0 0 calc(-56px * var(--s));
+  border-radius: 50%; background: var(--sun); animation: lx-rise 2s cubic-bezier(0.2, 0.6, 0.2, 1) 0.1s both;
 }
-.lx[data-light="tarde"] .lx-sun { --to: calc(-92px * var(--s)); --from: calc(-130px * var(--s)); }
-.lx[data-light="manha"] .lx-sun { --to: calc(-14px * var(--s)); }
-.lx[data-light="noite"] .lx-sun { --to: calc(-168px * var(--s)); --from: calc(-206px * var(--s)); background: none; box-shadow: inset calc(-22px * var(--s)) calc(-10px * var(--s)) 0 0 var(--sun); scale: 0.62; }
-@keyframes lx-sink { from { transform: translateY(var(--from, calc(-96px * var(--s)))); } to { transform: translateY(var(--to, 0)); } }
-.rio { fill: var(--riv); } .fl { fill: var(--city); } .rua { fill: var(--hill); }
-.luz path { fill: none; stroke: var(--sun); stroke-width: 3; stroke-linecap: round; }
+/* the sun comes up here; it never goes down on this side, so evening has the moon */
+.lx[data-light="pordosol"] .lx-sun { --to: calc(-34px * var(--s)); scale: 0.72; }
+.lx[data-light="noite"] .lx-sun { --from: calc(-60px * var(--s)); --to: calc(-150px * var(--s)); scale: 0.6; }
+@keyframes lx-rise { from { transform: translateY(var(--from, calc(96px * var(--s)))); } to { transform: translateY(var(--to, 0)); } }
+.lx-nuvens { fill: var(--fr); display: none; }
+.lx[data-light="tarde"] .lx-nuvens { display: block; animation: lx-vento 3.4s linear both; }
+@keyframes lx-vento { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
+.rio { fill: var(--rv); } .margem { fill: var(--mg); } .luz path { fill: none; stroke: var(--sun); stroke-width: 3; stroke-linecap: round; }
+.w1 { fill: var(--w1); } .w2 { fill: var(--w2); } .w3 { fill: var(--w3); } .w4 { fill: var(--w4); } .w5 { fill: var(--w5); } .w6 { fill: var(--w6); } .w7 { fill: var(--w7); }
+.rf { fill: var(--rf); } .rd { fill: var(--rd); } .rl { fill: none; stroke: var(--rl); stroke-width: 1.2; } .fr { fill: var(--fr); } .cu { fill: var(--cu); } .gr { fill: var(--gr); }
+.sh { fill: #3A1030; fill-opacity: var(--sh); } .wn, .ir { fill: var(--wn); } .wn.lt { fill: var(--lt); }
+.cl1 { fill: var(--fr); } .cl2 { fill: var(--rf); } .cl3 { fill: var(--w7); }
+.rail { fill: none; stroke: var(--rail, var(--ch)); stroke-width: 1.5; } .rail.top { stroke-width: 3; } .chao { fill: var(--ch); } .carril { fill: none; stroke: var(--ca); stroke-width: 1.5; }
 .lx-tram, .lx-tram svg { position: absolute; overflow: visible; }
-.t-body { fill: #F4BE32; } .t-band { fill: #FFF4DF; } .t-win, .t-roof { fill: #4A2437; } .t-pole { fill: none; stroke: #4A2437; stroke-width: 2; stroke-linecap: round; }
-.lx[data-light="noite"] .t-roof { fill: #8B5B74; } .lx[data-light="noite"] .t-pole { stroke: #8B5B74; }
-.t-no { font: 600 15px var(--num); fill: #4A2437; text-anchor: middle; }
-.lx[data-light="pordosol"] .t-win, .lx[data-light="noite"] .t-win { fill: #FFD98A; }
+.t-body { fill: #F6BE2C; } .t-band { fill: #FFF4DF; } .t-win, .t-roof { fill: #3E1933; } .t-pole { fill: none; stroke: #3E1933; stroke-width: 2; stroke-linecap: round; }
+.lx[data-light="pordosol"] .t-win, .lx[data-light="noite"] .t-win { fill: #FFDF8E; }
+.lx[data-light="noite"] .t-roof { fill: #7A4E74; } .lx[data-light="noite"] .t-pole { stroke: #7A4E74; }
+.t-no { font: 600 15px var(--num); fill: #3E1933; text-anchor: middle; }
 
-.lx .splash-words { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-50%); padding: 0 var(--gutter); }
-.lx .splash-ola { color: var(--ink); font-size: 34px; animation-delay: 0.15s; }
-.lx .splash-date { color: var(--ink2); font-size: var(--fs-m); animation-delay: 0.28s; }
+/* the poster's title */
+.lx .splash-words { position: absolute; right: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(env(safe-area-inset-bottom) * 0.5); }
+.lx .splash-ola { color: var(--w); font-size: clamp(26px, min(13.4vw, 8vh), 84px); font-weight: 700; line-height: 0.98; letter-spacing: -0.045em; white-space: normal; animation-delay: 0.2s; }
+.lx .splash-date { color: var(--wd); font-size: var(--fs-m); margin-top: min(12px, 1.4vh); animation-delay: 0.34s; }
 
 /* ---------- how it arrives ----------
-   The line first, on its own; the city fills in behind it; the tram climbs. */
+   The line first; colour fills in behind it; the hill comes up; the 28 goes by. */
 .lx-line { color: var(--ln); }
-.lx-line .go { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: draw 1.35s cubic-bezier(0.45, 0, 0.3, 1) 0.1s forwards; }
-.lx-line .fine, .lx-line .tail { opacity: 0; animation: lx-in 0.35s ease 1.3s forwards; }
-.lx-city .fl, .lx-city .luz { opacity: 0; animation: lx-in 0.6s ease 0.95s forwards; }
+.lx-line .go { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: draw 1.15s cubic-bezier(0.45, 0, 0.3, 1) 0.1s forwards; }
+.lx-city .fl, .lx-city .luz { opacity: 0; animation: lx-in 0.5s ease 0.75s forwards; }
 @keyframes lx-in { to { opacity: 1; } }
-.lx-b { animation: lx-up 0.9s var(--sheet) both; }
-@keyframes lx-up { from { transform: translateY(140px); } to { transform: none; } }
-/* the tram runs along its own tilted line, the street's (SLOPE in lisboa.js) */
-.lx-tram { left: 0; width: 0; height: 0; animation: lx-tram 2.5s cubic-bezier(0.25, 0.55, 0.4, 1) 0.35s both; }
-@keyframes lx-tram {
-  from { transform: rotate(-7deg) translateX(calc(-150px * var(--s))); }
-  to { transform: rotate(-7deg) translateX(calc(var(--w) * 0.5 - 62px * var(--s))); }
-}
+.lx-a, .lx-b, .lx-c, .lx-d { animation: lx-up 0.95s var(--sheet) both; }
+.lx-d { --d: 110px; } .lx-c { --d: 170px; animation-delay: 0.08s; } .lx-b { --d: 230px; animation-delay: 0.18s; } .lx-a { --d: 230px; animation-delay: 0.32s; }
+@keyframes lx-up { from { transform: translateY(var(--d)); } to { transform: none; } }
+.lx-tram { left: 0; width: 0; height: 0; animation: lx-tram 2.7s cubic-bezier(0.25, 0.5, 0.45, 1) 0.4s both; }
+@keyframes lx-tram { from { transform: translateX(calc(-150px * var(--s))); } to { transform: translateX(calc(var(--w) * 0.5 - 70px * var(--s))); } }
+
+/* the sprig grows at the railing before it walks to the card */
+.splash.lx .sprig { position: absolute; opacity: 1; color: var(--w); transform-origin: 0 0; }
+.splash.lx .sprig path { stroke-width: 1.8; stroke-dasharray: 1 2; stroke-dashoffset: 1; fill-opacity: 0; animation: draw 0.55s cubic-bezier(0.45, 0, 0.15, 1) 0.95s forwards, lx-fill 0.3s ease 1.4s forwards; }
+.splash.lx .sprig path:nth-child(1) { animation-delay: 0.8s; } .splash.lx .sprig path:nth-child(1), .splash.lx .sprig path:nth-child(4) { animation-name: draw; }
+.splash.lx .sprig path:nth-child(4), .splash.lx .sprig path:nth-child(5), .splash.lx .sprig path:nth-child(6) { animation-delay: 1.1s, 1.5s; }
+.splash.lx .sprig path:nth-child(2), .splash.lx .sprig path:nth-child(3) { fill: #7FA58A; } .splash.lx .sprig path:nth-child(5), .splash.lx .sprig path:nth-child(6) { fill: #E4577C; }
+@keyframes lx-fill { to { fill-opacity: 1; } }
 
 /* ---------- how it leaves ----------
-   app.js moves the layers; here the line turns into the card's own, and
-   then the sprig grows beside it. */
+   app.js moves the layers; here the line and the sprig turn into the card's own. */
 .lx.settling .lx-line { color: var(--rose); transition: color 0.45s ease; }
-.lx.settling .lx-line .ln { animation: none; stroke-dashoffset: 0; opacity: 1; }
-.lx.settling .lx-city .fl, .lx.settling .lx-city .luz { animation: none; opacity: 1; }
-.lx.settling .lx-city .luz { opacity: 0; transition: opacity 0.2s ease; }
+.lx.settling .lx-line .ln { animation: none; stroke-dashoffset: 0; }
+.lx.settling .lx-city .fl { animation: none; opacity: 1; }
+.lx.settling .lx-city .luz { animation: none; opacity: 0; }
+.lx.settling .lx-city .baixo { opacity: 0; transition: opacity 0.14s ease; }   /* what stands below the waterline */
+.splash.lx.settling .sprig { color: var(--rose); transition: color 0.4s ease; }
+.splash.lx.settling .sprig path { animation: none; stroke-dashoffset: 0; fill: currentColor; fill-opacity: 0.2; transition: fill 0.4s ease, fill-opacity 0.4s ease; }
+.splash.lx.settling .sprig path:nth-child(1), .splash.lx.settling .sprig path:nth-child(4) { fill: none; }
 body.splashing #app .floor-draw, body.settle-in #app .lx-mark { opacity: 0; }
-/* where the city stops the line runs on, along the floor to the sprig */
-body.sprig-in #app .floor-rest { animation: lx-run 0.5s cubic-bezier(0.45, 0, 0.15, 1) 0.4s both; }
+/* where the town meets the river the line runs on, along the floor to the sprig */
+body.settle-in #app .floor-rest { animation: lx-run 0.5s cubic-bezier(0.45, 0, 0.15, 1) 0.24s both; }
 @keyframes lx-run { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-/* the card itself holds still while the view folds onto it */
+/* the card itself holds still while the poster folds onto it */
 body.settle-in #app > .upnext { animation: none; }
-body.settle-in #app .upnext-sprig { opacity: var(--orn); }
-body.sprig-in #app .upnext-sprig path { stroke-dasharray: 1 2; stroke-dashoffset: 1; fill-opacity: 0; animation: draw 0.55s cubic-bezier(0.45, 0, 0.15, 1) 0.72s forwards, fillin 0.35s ease 1.15s forwards; }
-body.sprig-in #app .upnext-sprig path:nth-child(1) { animation-delay: 0.62s, 1.15s; }
-body.sprig-in #app .upnext-sprig path:nth-child(4), body.sprig-in #app .upnext-sprig path:nth-child(5) { animation-delay: 0.86s, 1.2s; }
-body.sprig-in #app .upnext-sprig path:nth-child(6) { animation-delay: 0.94s, 1.25s; }

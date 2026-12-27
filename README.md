@@ -55,12 +55,14 @@ button that does what the ring does (*Log set 2 of 3*). A finished lift's sheet 
 writes itself, one petal lifts off, the row dims. At launch the greeting plays once as its own screen (below), off under
 Reduce Motion.
 
-**Lisboa** (v4.1, `lisboa.js` and `lisboa.css`): the launch greeting. One unbroken line crosses the screen and draws
-the city: the Panteão's dome, the castle on its hill, Cristo Rei, the bridge. The sun goes down behind it and the yellow
-28 climbs the street in front. After 2.1 s (or a tap) the view folds down onto *Up next*, where the same line is the
-card's floor: it runs on along the card, lifts, and the sprig grows there. Four lights by the clock: morning (6 to
-10:30), afternoon (to 16:30), sunset (to 20) and night. One line, one sun, one tram: anything added has to beat leaving
-it out. (The first draft, with every window and tile, is commit 620bef2.)
+**Lisboa** (v4.1, `lisboa.js` and `lisboa.css`): the launch greeting, a flat poster of one real view: Alfama from the
+Miradouro das Portas do Sol, looking east. Left to right as they stand: São Vicente de Fora and the long monastery, the
+Panteão's dome, the roofs stepping down to the Tagus, Santo Estêvão; the 28 passes along the terrace. Drawn from photos
+of the spot, heights stretched a little. Nothing you can't see from that railing goes in (no castle, no bridge). A line
+draws the skyline, the houses come up under it, and after 2.3 s (or a tap) the poster folds down onto *Up next*: the line
+becomes the card's floor and the sprig walks from the railing to its place beside it. Four lights by the clock: morning
+(6 to 10:30, the sun coming up over the river), afternoon (to 16:30), evening (to 20) and night; the view faces east, so
+evening has the moon, not a sunset. Earlier drafts: 620bef2 (every landmark), 97ea146 (one line, one sun, one tram).
 
 Carolina's own, unchanged by v4: the Rosé palette, the Portuguese voice (the greeting, day names, *Início*,
 *Dupla feita*, *Progresso*, *Boa, Carolina!*), the sprig, the day glyphs, the bloom on the save screen, the Pin

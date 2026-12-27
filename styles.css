@@ -365,7 +365,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .splash.settling { background-color: transparent; pointer-events: none; }
 .splash.settling .splash-ola, .splash.settling .splash-date { animation: wordsout 0.2s var(--ease) forwards; }
 @keyframes wordsout { from { opacity: 1; } to { opacity: 0; translate: 0 -6px; } }
-body.splashing #app .upnext-sprig { opacity: 0; }
+body.splashing #app .upnext-sprig, body.settle-in #app .upnext-sprig { opacity: 0; }
 body.settle-in #app > * { animation: rise 0.5s var(--ease) both; }
 body.settle-in #app > :nth-child(2) { animation-delay: 0.06s; }
 body.settle-in #app > :nth-child(3) { animation-delay: 0.12s; }

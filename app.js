@@ -806,7 +806,8 @@ function dayGlyphHTML(dayId) {
 }
 
 // A rose stem: one bud, two leaves. It stands on the Up next card's floor,
-// grows there at the end of the launch greeting, and signs off Progresso.
+// grows at the railing in the launch greeting (then walks to the card), and
+// signs off Progresso.
 function sprigHTML(cls) {
   return `
     <svg class="sprig ${cls || ''}" viewBox="0 0 48 76" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -1030,7 +1031,7 @@ function viewHome() {
       <span class="upnext-k ${live ? 'live' : ''}">${live ? '' : `<span class="upnext-glyph">${dayGlyphHTML(next.id)}</span>`}${live ? 'In progress' : `Up next${when ? ' · ' + esc(when) : ''}`}</span>
       <span class="upnext-name">${esc(next.name)}</span>
       <span class="upnext-sub">${esc(next.subtitle)}</span>
-      <span class="floor"><span class="floor-draw">${LISBOA.mark()}<span class="floor-rest">${floorSVG()}</span></span>${sprigHTML('upnext-sprig').replace(/<path /g, '<path pathLength="1" ')}</span>
+      <span class="floor"><span class="floor-draw">${LISBOA.mark()}<span class="floor-rest">${floorSVG()}</span></span>${sprigHTML('upnext-sprig')}</span>
       <span class="upnext-go">${live ? 'Resume' : 'Start'}</span>
     </a>
     ${weekStripHTML(st)}
@@ -1059,10 +1060,10 @@ function weekStripHTML(st) {
 }
 
 /* ---- greeting splash ----
-   At launch the greeting gets the whole screen for a moment: one line draws
-   Lisbon while the 28 climbs the street (lisboa.js). Then the view folds
-   down into the Up next card, the line becomes the card's floor, and the
-   sprig grows beside it. Tap to skip. */
+   At launch the greeting gets the whole screen for a moment, as a poster of
+   Alfama from Portas do Sol (lisboa.js). Then it folds down into the Up next
+   card: the skyline becomes the card's floor and the sprig walks from the
+   railing to its place there. Tap to skip. */
 
 let splashTimer = null;
 function showSplash(as) {
@@ -1073,18 +1074,21 @@ function showSplash(as) {
   const now = new Date();
   const date = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const W = innerWidth, H = innerHeight;
-  const view = LISBOA.scene(W, H);
+  const view = LISBOA.scene(W, H), px = (v) => v.toFixed(1) + 'px';
   const el = document.createElement('div');
   el.className = 'splash lx';
   el.dataset.light = (as && as.light) || LISBOA.light(now);
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `${view.html}
-    <div class="splash-words" style="top:calc(${view.words.toFixed(1)}px + env(safe-area-inset-top) * 0.4)">
-      <div class="splash-ola">${esc((as && as.ola) || saudacao())}, Carolina</div>
+    ${sprigHTML().replace(/<path /g, '<path pathLength="1" ')}
+    <div class="splash-words" style="top:${px(view.words.top)};height:${px(view.words.h)};left:${px(view.words.left)}">
+      <div class="splash-ola">${esc((as && as.ola) || saudacao())},<br>Carolina</div>
       <div class="splash-date">${esc(date)}</div>
     </div>`;
+  const sprig = el.querySelector('.sprig'), sh = view.sprig.h;
+  sprig.style.cssText = `width:${px(sh * 48 / 76)};height:${px(sh)};left:${px(view.sprig.x)};top:${px(view.sprig.y - sh * 74 / 76)}`;
   document.body.appendChild(el);
-  document.body.classList.remove('settle-in', 'sprig-in');
+  document.body.classList.remove('settle-in');
   document.body.classList.add('splashing');
   let settled = false;
   const settle = () => {
@@ -1094,33 +1098,33 @@ function showSplash(as) {
     window.removeEventListener('hashchange', settle);
     el.classList.add('settling');   // a tap mid-drawing finishes the drawing first
     document.body.classList.remove('splashing');
-    const mark = $('#app .lx-mark');
-    if (!mark) { el.remove(); return; }   // home has gone
+    const mark = $('#app .lx-mark'), to = $('#app .upnext-sprig');
+    if (!mark || !to) { el.remove(); return; }   // home has gone
     // Measure home at rest, before it starts settling in.
-    const c = $('#app .upnext').getBoundingClientRect(), m = mark.getBoundingClientRect();
+    const c = $('#app .upnext').getBoundingClientRect(), m = mark.getBoundingClientRect(), a = sprig.getBoundingClientRect(), b = to.getBoundingClientRect();
     const css = getComputedStyle(document.documentElement);
     const orn = parseFloat(css.getPropertyValue('--orn')) || 0.42, curve = css.getPropertyValue('--sheet').trim() || 'ease-out';
-    const T = 720, u = m.width / LISBOA.VB[2], k = u / view.s;
+    const T = 760, u = m.width / LISBOA.VB[2], k = u / view.s;
     const land = `translate(${(m.left - LISBOA.VB[0] * u - view.ox * k).toFixed(2)}px, ${(m.top - LISBOA.VB[1] * u - view.oy * k).toFixed(2)}px) scale(${k.toFixed(4)})`;
     const go = (s, from, to, o) => { const n = s ? el.querySelector(s) : el; return n.animate([from, to], Object.assign({ duration: T, easing: curve, fill: 'both' }, o)); };
-    // The city goes down to the card in one piece; its colour stays behind.
+    // The skyline goes down to the card in one piece; its colour stays behind.
     ['.lx-line', '.lx-city'].forEach((s) => go(s, { transform: 'none' }, { transform: land }));
     go('.lx-line', { opacity: 1 }, { opacity: orn }, { easing: 'ease-in-out' });
-    go('.lx-city', { opacity: 1 }, { opacity: 0 }, { duration: 380, delay: 130, easing: 'ease' });
-    go('.lx-sky', { opacity: 1 }, { opacity: 0 }, { duration: 440, delay: 150, easing: 'ease' });
-    go('.lx-sun', { opacity: 1 }, { opacity: 0 }, { duration: 220, easing: 'ease' });
-    // The street and the tram on it drop away underneath.
-    go('.lx-b', { transform: getComputedStyle(el.querySelector('.lx-b')).transform }, { transform: `translateY(${Math.round(H * 0.5)}px)` }, { duration: 420, easing: 'ease-in' });
-    go('.lx-tram', { translate: '0 0' }, { translate: `0 ${Math.round(H * 0.5)}px` }, { duration: 420, easing: 'ease-in' });
+    go('.lx-city', { opacity: 1 }, { opacity: 0 }, { duration: 400, delay: 140, easing: 'ease' });
+    go('.lx-sky', { opacity: 1 }, { opacity: 0 }, { duration: 450, delay: 160, easing: 'ease' });
+    ['.lx-sun', '.lx-nuvens'].forEach((s) => go(s, { opacity: 1 }, { opacity: 0 }, { duration: 220, easing: 'ease' }));
+    // The houses, the terrace and the tram on it drop away underneath, near ones first.
+    [['.lx-a', 0.4], ['.lx-b', 0.48], ['.lx-c', 0.54], ['.lx-d', 0.58]].forEach(([s, f]) => go(s, { transform: getComputedStyle(el.querySelector(s)).transform }, { transform: `translateY(${Math.round(H * f)}px)` }, { duration: 430, easing: 'ease-in' }));
+    go('.lx-tram', { translate: '0 0' }, { translate: `0 ${Math.round(H * 0.58)}px` }, { duration: 430, easing: 'ease-in' });
     go('', { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: `inset(${c.top}px ${W - c.right}px ${H - c.bottom}px ${c.left}px round 26px)` });
-    document.body.classList.add('settle-in', 'sprig-in');
+    go('.sprig', { transform: 'none', opacity: 1 }, { transform: `translate(${(b.left - a.left).toFixed(1)}px, ${(b.top - a.top).toFixed(1)}px) scale(${(b.width / a.width).toFixed(4)})`, opacity: orn });
+    document.body.classList.add('settle-in');
     setTimeout(() => { el.remove(); document.body.classList.remove('settle-in'); }, T + 30);
-    setTimeout(() => document.body.classList.remove('sprig-in'), 1600);
   };
   el.addEventListener('click', settle);
   // Leaving home mid-splash (a resume link could) settles too.
   window.addEventListener('hashchange', settle, { once: true });
-  splashTimer = setTimeout(settle, 2100);
+  splashTimer = setTimeout(settle, 2300);
 }
 
 /* ---- workout ---- */
